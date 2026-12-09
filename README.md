@@ -4,8 +4,6 @@
 
 AER-SCLS is an AI-powered emergency response and supply chain platform that coordinates essential supply distribution during disasters. It monitors weather conditions and simulated vehicle locations, tracks warehouse inventories, computes safe delivery routes avoiding blocked corridors, and coordinates relief orders through an eight-agent **LangGraph** swarm with human-in-the-loop dispatch approval.
 
-> **Foundation & Transformation:** Upgraded from **NextGen Delivery Hub** (`https://nextgendelivery.niat.tech/`), preserving its dark-navy + amber/orange visual design system and partner/network portal while transforming the platform into a complete full-stack disaster logistics command center.
-
 ---
 
 ## Problem Statement & Solution Overview

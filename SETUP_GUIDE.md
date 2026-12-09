@@ -1,4 +1,4 @@
-# NextGen RescueSwarm AI — Setup & Testing Guide
+# AER-SCLS — Setup & Testing Guide
 
 ## 1. Prerequisites
 - **Python 3.11+** (verified on Python 3.14)

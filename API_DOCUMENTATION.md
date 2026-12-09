@@ -1,4 +1,4 @@
-# NextGen RescueSwarm AI — API Documentation
+# AER-SCLS — API Documentation
 
 Base URL (local dev): `http://127.0.0.1:8000` (Interactive OpenAPI docs available at `/docs`).
 

@@ -1,25 +1,25 @@
-# NextGen RescueSwarm AI — Project Architecture
+# AER-SCLS — Project Architecture
 
-## 1. Transformation from NextGen Delivery Hub
+## 1. Platform Module Mapping
 
-The original **NextGen Delivery Hub** (`index.html` + `style.css`) provided the visual identity (`#020617` / `#0a1a33` dark navy surfaces, `#f59e0b` / `#f97316` / `#facc15` amber-orange highlights, `Roboto` typography, `.main-navbar`, `.feature-card`, `.detail-card`, `.founder-card`, `.partner-card`, `.footer-bar`) and domain sections (`Home`, `Why Us?`, `Ideology`, `Partners`, `Founders`).
+AER-SCLS features a dark-navy (`#020617` / `#0a1a33`) and amber/orange (`#f59e0b` / `#f97316` / `#facc15`) command-center interface built across dedicated emergency logistics workflows:
 
-| Original NextGen Module | NextGen RescueSwarm AI Module |
+| Emergency Capability | AER-SCLS Module |
 |---|---|
-| Logistics Network | Emergency Response Network (`PartnersAndAboutPage.jsx`) |
-| Shippers / Partners | Relief Organizations & Partner Onboarding (`/api/partners`) |
-| Brokers | Emergency Coordinators (`EMERGENCY_COORDINATOR` role) |
-| Fleet Owners | Emergency Vehicle Providers & Fleet Ops (`FleetPage.jsx`) |
-| Logistics Employee Control Center | Emergency Command Center (`CommandDashboard.jsx`) |
-| Load Management | Emergency Supply Requests (`SupplyRequestsPage.jsx`) |
-| Route Management | Safe Emergency Route Planning (`RoutePlannerPage.jsx`) |
-| Delivery Management | Relief Delivery Management (`DeliveriesPage.jsx`) |
+| Emergency Response Network | `PartnersAndAboutPage.jsx` |
+| Relief Organizations & Partners | `/api/partners` |
+| Emergency Coordinators | `EMERGENCY_COORDINATOR` role |
+| Emergency Fleet Management | `FleetPage.jsx` |
+| Emergency Command Center | `CommandDashboard.jsx` |
+| Emergency Supply Requests | `SupplyRequestsPage.jsx` |
+| Safe Emergency Route Planning | `RoutePlannerPage.jsx` |
+| Relief Delivery Management | `DeliveriesPage.jsx` |
 
 ## 2. Layered Stack
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ React 18 + Vite + Tailwind CSS + Preserved NextGen CSS + Recharts + Leaflet │
+│ React 18 + Vite + Tailwind CSS + Recharts + Leaflet                       │
 └──────────────────────────────┬────────────────────────────────────────────┘
                                │ HTTP/JSON + Vite Proxy (/api, /ws, /uploads)
 ┌──────────────────────────────▼────────────────────────────────────────────┐

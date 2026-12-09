@@ -1,4 +1,4 @@
-# NextGen RescueSwarm AI — Database Schema
+# AER-SCLS — Database Schema
 
 Implemented via SQLAlchemy 2.x ORM in `backend/app/models.py`. Runs on SQLite (WAL mode + `PRAGMA foreign_keys=ON`) by default and supports PostgreSQL / Supabase via `DATABASE_URL`.
 
@@ -26,4 +26,4 @@ Implemented via SQLAlchemy 2.x ORM in `backend/app/models.py`. Runs on SQLite (W
 | 18 | `notifications` | In-app notification center entries with read status & category |
 | 19 | `simulation_events` | Simulation Lab audit log linked to `workflow_runs.id` |
 | 20 | `model_configurations` | Active provider/model/endpoint per agent + execution metrics & license notes |
-| 21 | `partners` | Relief & logistics partners submitted via the upgraded NextGen Partner portal |
+| 21 | `partners` | Relief & logistics partners submitted via the Emergency Network Partner portal |

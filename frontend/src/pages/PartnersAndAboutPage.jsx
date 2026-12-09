@@ -98,7 +98,7 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
             Emergency Response Network &amp; Relief Partner Portal
           </h1>
           <p className="text-xs text-slate-400">
-            Preserved and transformed from the NextGen Delivery Hub network portal.
+            Coordinate relief organizations, emergency vehicle providers, warehouse partners, and rescue teams.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -259,7 +259,7 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
           <form onSubmit={handleSubmitPartner} className="detail-card p-6 space-y-3">
             <h2 className="text-lg font-bold text-white">Add Relief Partner</h2>
             <p className="text-xs text-slate-400">
-              Upgraded NextGen partner onboarding form — persists partners directly to the database.
+              Onboard a relief organization, transport partner, or warehouse directly into the AER-SCLS database.
             </p>
             {msg && <div className="p-2.5 rounded-lg bg-amber-500/20 text-amber-200 text-xs">{msg}</div>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
