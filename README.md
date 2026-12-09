@@ -6,7 +6,8 @@ AER-SCLS is an AI-powered emergency response and supply chain platform that coor
 
 ## Live Deployment & Links
 
-- **Live Web Application (Render):** [https://aer-scls.onrender.com](https://aer-scls.onrender.com)
+- **GitHub Pages UI:** [https://shivabalaji2576-lgtm.github.io/AER-SCLS/](https://shivabalaji2576-lgtm.github.io/AER-SCLS/) *(published via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml), connected to the Render backend)*
+- **Live Full-Stack App (Render):** [https://aer-scls.onrender.com](https://aer-scls.onrender.com)
 - **Live Backend Health & API Docs:** [https://aer-scls.onrender.com/api/health](https://aer-scls.onrender.com/api/health) · [https://aer-scls.onrender.com/docs](https://aer-scls.onrender.com/docs)
 - **GitHub Repository:** [https://github.com/shivabalaji2576-lgtm/AER-SCLS.git](https://github.com/shivabalaji2576-lgtm/AER-SCLS.git)
 - **API Keys Required:** **None** — runs out of the box using built-in deterministic AI fallback (`deterministic-rules-v1`), Open-Meteo weather, OSRM/Dijkstra routing, and SQLite.

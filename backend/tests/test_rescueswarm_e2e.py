@@ -520,7 +520,7 @@ def test_10_spa_static_serving_and_api_404_guard(client: TestClient):
     assert root.status_code == 200
     assert "AER-SCLS | Emergency Response Command Center" in root.text
 
-    asset_match = re.search(r'src="(/assets/[^"]+\.js)"', root.text)
+    asset_match = re.search(r'src="\.?(/assets/[^"]+\.js)"', root.text)
     assert asset_match is not None
     assert client.get(asset_match.group(1)).status_code == 200
 
