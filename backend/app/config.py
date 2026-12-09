@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from typing import List, Optional
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,6 +40,17 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = str(BASE_DIR / "uploads")
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
     RATE_LIMIT_PER_MINUTE: int = 240
+
+    @model_validator(mode="after")
+    def require_production_jwt_secret(self):
+        if not self.DEMO_MODE and (
+            self.JWT_SECRET_KEY == "rescueswarm-local-dev-secret-change-me"
+            or len(self.JWT_SECRET_KEY) < 32
+        ):
+            raise ValueError(
+                "Set JWT_SECRET_KEY to a unique secret of at least 32 characters when DEMO_MODE=false."
+            )
+        return self
 
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR.parent / ".env"),

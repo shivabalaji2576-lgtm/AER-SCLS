@@ -187,22 +187,24 @@ export default function Layout({
                     <div className="p-4 text-xs text-slate-400 text-center">No notifications.</div>
                   ) : (
                     notifications.items.map((n) => (
-                      <div
+                      <button
+                        type="button"
+                        disabled={n.is_read || !onMarkRead}
                         key={n.id}
-                        onClick={() => !n.is_read && onMarkRead && onMarkRead(n.id)}
-                        className={`p-3 text-xs cursor-pointer transition-colors ${
+                        onClick={() => onMarkRead(n.id)}
+                        className={`w-full p-3 text-left text-xs transition-colors disabled:cursor-default ${
                           n.is_read ? "bg-transparent opacity-70" : "bg-slate-900/70 hover:bg-slate-800/70"
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="flex items-center justify-between gap-2 mb-1">
                           <span className="font-semibold text-slate-100">{n.title}</span>
                           <StatusBadge value={n.severity} />
-                        </div>
-                        <p className="text-slate-300 leading-snug">{n.message}</p>
-                        <div className="text-[10px] text-slate-500 mt-1">
+                        </span>
+                        <span className="block text-slate-300 leading-snug">{n.message}</span>
+                        <span className="block text-[10px] text-slate-500 mt-1">
                           {n.created_at ? new Date(n.created_at).toLocaleString() : ""}
-                        </div>
-                      </div>
+                        </span>
+                      </button>
                     ))
                   )}
                 </div>

@@ -1,19 +1,20 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { apiRequest, resolveWsUrl } from "./api/client";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthContext";
-import AIModelControlPage from "./pages/AIModelControlPage";
-import AgentSwarmPage from "./pages/AgentSwarmPage";
-import CommandDashboard from "./pages/CommandDashboard";
-import DeliveriesPage from "./pages/DeliveriesPage";
-import DisasterMonitor from "./pages/DisasterMonitor";
-import FleetPage from "./pages/FleetPage";
-import LoginModal from "./pages/LoginModal";
-import PartnersAndAboutPage from "./pages/PartnersAndAboutPage";
-import RoutePlannerPage from "./pages/RoutePlannerPage";
-import SimulationLabPage from "./pages/SimulationLabPage";
-import SupplyRequestsPage from "./pages/SupplyRequestsPage";
-import WarehousesPage from "./pages/WarehousesPage";
+
+const AIModelControlPage = lazy(() => import("./pages/AIModelControlPage"));
+const AgentSwarmPage = lazy(() => import("./pages/AgentSwarmPage"));
+const CommandDashboard = lazy(() => import("./pages/CommandDashboard"));
+const DeliveriesPage = lazy(() => import("./pages/DeliveriesPage"));
+const DisasterMonitor = lazy(() => import("./pages/DisasterMonitor"));
+const FleetPage = lazy(() => import("./pages/FleetPage"));
+const LoginModal = lazy(() => import("./pages/LoginModal"));
+const PartnersAndAboutPage = lazy(() => import("./pages/PartnersAndAboutPage"));
+const RoutePlannerPage = lazy(() => import("./pages/RoutePlannerPage"));
+const SimulationLabPage = lazy(() => import("./pages/SimulationLabPage"));
+const SupplyRequestsPage = lazy(() => import("./pages/SupplyRequestsPage"));
+const WarehousesPage = lazy(() => import("./pages/WarehousesPage"));
 
 function RescueSwarmApp() {
   const [activePage, setActivePage] = useState("dashboard");
@@ -155,85 +156,87 @@ function RescueSwarmApp() {
       onOpenLogin={() => setLoginOpen(true)}
       demoMode={summary?.demo_mode ?? true}
     >
-      {activePage === "dashboard" && (
-        <CommandDashboard
-          summary={summary}
-          loading={loading}
-          error={error}
-          onNavigate={setActivePage}
-          onApproveWorkflow={handleApproveWorkflow}
-          approvingRunId={approvingRunId}
-        />
-      )}
-      {activePage === "agents" && (
-        <AgentSwarmPage
-          agentsStatus={agentsStatus}
-          agentActivity={agentActivity}
-          workflows={workflows}
-          onApproveWorkflow={handleApproveWorkflow}
-        />
-      )}
-      {activePage === "simulation" && (
-        <SimulationLabPage
-          simEvents={simEvents}
-          simPaused={simPaused}
-          onRefresh={refreshAll}
-          onNavigate={setActivePage}
-          onApproveWorkflow={handleApproveWorkflow}
-        />
-      )}
-      {activePage === "disasters" && (
-        <DisasterMonitor incidents={incidents} onRefresh={refreshAll} />
-      )}
-      {activePage === "requests" && (
-        <SupplyRequestsPage requests={requests} incidents={incidents} onRefresh={refreshAll} />
-      )}
-      {activePage === "warehouses" && (
-        <WarehousesPage warehouses={warehouses} onRefresh={refreshAll} />
-      )}
-      {activePage === "fleet" && (
-        <FleetPage
-          vehicles={vehicles}
-          warehouses={warehouses}
-          deliveries={deliveries}
-          onRefresh={refreshAll}
-        />
-      )}
-      {activePage === "routes" && (
-        <RoutePlannerPage
-          incidents={incidents}
-          warehouses={warehouses}
-          vehicles={vehicles}
-          deliveries={deliveries}
-          roadConditions={roadConditions}
-          onRefresh={refreshAll}
-        />
-      )}
-      {activePage === "deliveries" && (
-        <DeliveriesPage
-          deliveries={deliveries}
-          warehouses={warehouses}
-          vehicles={vehicles}
-          roadConditions={roadConditions}
-          onRefresh={refreshAll}
-        />
-      )}
-      {activePage === "models" && (
-        <AIModelControlPage
-          modelsStatus={modelsStatus}
-          agentsStatus={agentsStatus}
-          agentActivity={agentActivity}
-          onRefresh={refreshAll}
-        />
-      )}
-      {activePage === "network" && (
-        <PartnersAndAboutPage
-          partners={partners}
-          onRefresh={refreshAll}
-          onNavigate={setActivePage}
-        />
-      )}
-      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <Suspense fallback={<div role="status" className="p-4 text-sm text-slate-300">Loading module...</div>}>
+        {activePage === "dashboard" && (
+          <CommandDashboard
+            summary={summary}
+            loading={loading}
+            error={error}
+            onNavigate={setActivePage}
+            onApproveWorkflow={handleApproveWorkflow}
+            approvingRunId={approvingRunId}
+          />
+        )}
+        {activePage === "agents" && (
+          <AgentSwarmPage
+            agentsStatus={agentsStatus}
+            agentActivity={agentActivity}
+            workflows={workflows}
+            onApproveWorkflow={handleApproveWorkflow}
+          />
+        )}
+        {activePage === "simulation" && (
+          <SimulationLabPage
+            simEvents={simEvents}
+            simPaused={simPaused}
+            onRefresh={refreshAll}
+            onNavigate={setActivePage}
+            onApproveWorkflow={handleApproveWorkflow}
+          />
+        )}
+        {activePage === "disasters" && (
+          <DisasterMonitor incidents={incidents} onRefresh={refreshAll} />
+        )}
+        {activePage === "requests" && (
+          <SupplyRequestsPage requests={requests} incidents={incidents} onRefresh={refreshAll} />
+        )}
+        {activePage === "warehouses" && (
+          <WarehousesPage warehouses={warehouses} onRefresh={refreshAll} />
+        )}
+        {activePage === "fleet" && (
+          <FleetPage
+            vehicles={vehicles}
+            warehouses={warehouses}
+            deliveries={deliveries}
+            onRefresh={refreshAll}
+          />
+        )}
+        {activePage === "routes" && (
+          <RoutePlannerPage
+            incidents={incidents}
+            warehouses={warehouses}
+            vehicles={vehicles}
+            deliveries={deliveries}
+            roadConditions={roadConditions}
+            onRefresh={refreshAll}
+          />
+        )}
+        {activePage === "deliveries" && (
+          <DeliveriesPage
+            deliveries={deliveries}
+            warehouses={warehouses}
+            vehicles={vehicles}
+            roadConditions={roadConditions}
+            onRefresh={refreshAll}
+          />
+        )}
+        {activePage === "models" && (
+          <AIModelControlPage
+            modelsStatus={modelsStatus}
+            agentsStatus={agentsStatus}
+            agentActivity={agentActivity}
+            onRefresh={refreshAll}
+          />
+        )}
+        {activePage === "network" && (
+          <PartnersAndAboutPage
+            partners={partners}
+            onRefresh={refreshAll}
+            onNavigate={setActivePage}
+          />
+        )}
+        <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      </Suspense>
     </Layout>
   );
 }

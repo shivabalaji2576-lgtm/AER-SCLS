@@ -1,15 +1,56 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import StatusBadge from "../components/StatusBadge";
 import AgentSwarmPage from "../pages/AgentSwarmPage";
 import CommandDashboard from "../pages/CommandDashboard";
 import SimulationLabPage from "../pages/SimulationLabPage";
+import Layout from "../components/Layout";
+import { AuthProvider } from "../context/AuthContext";
 
 describe("AER-SCLS Frontend Critical Workflows", () => {
   it("renders semantic StatusBadge labels accurately", () => {
     render(<StatusBadge value="Critical" />);
     expect(screen.getByText("Critical")).toBeInTheDocument();
+  });
+
+  it("allows unread notifications to be opened with a keyboard-accessible button", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 503,
+        json: async () => ({ detail: "Authentication unavailable" }),
+      })
+    );
+    const onMarkRead = vi.fn();
+
+    try {
+      render(
+        <AuthProvider>
+          <Layout
+            activePage="dashboard"
+            onNavigate={vi.fn()}
+            notifications={{
+              unread_count: 1,
+              items: [{ id: 17, title: "Flood alert", message: "New incident", severity: "High" }],
+            }}
+            onMarkRead={onMarkRead}
+          >
+            <div>Dashboard</div>
+          </Layout>
+        </AuthProvider>
+      );
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /Notifications \(1 unread\)/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Flood alert/i }));
+      expect(onMarkRead).toHaveBeenCalledWith(17);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("renders Emergency Command Center KPIs and Human Approval queue from live summary data", () => {

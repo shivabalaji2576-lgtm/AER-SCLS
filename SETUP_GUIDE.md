@@ -50,7 +50,7 @@ In `DEMO MODE`, you can switch roles instantly from the top navigation bar or lo
 - `fleet` / `DemoPassword123!` (`FLEET_MANAGER`)
 - `partner` / `DemoPassword123!` (`RELIEF_PARTNER`)
 
-*(Disable demo quick-login in production by setting `DEMO_MODE=false` in `.env`.)*
+*(For production, set `DEMO_MODE=false` and provide a unique `JWT_SECRET_KEY` of at least 32 characters in `.env`. The backend refuses to start with the demo signing key or a short key in production mode.)*
 
 ## 7. Running Automated Tests
 
