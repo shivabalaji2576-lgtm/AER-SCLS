@@ -511,3 +511,19 @@ def test_09_new_master_prompt_endpoints_and_audit_details(client: TestClient):
     ).json()
     del_inc = client.delete(f"/api/incidents/{inc_clean['id']}", headers=coord_hdr)
     assert del_inc.status_code == 200
+
+
+def test_10_spa_static_serving_and_api_404_guard(client: TestClient):
+    import re
+
+    root = client.get("/")
+    assert root.status_code == 200
+    assert "AER-SCLS | Emergency Response Command Center" in root.text
+
+    asset_match = re.search(r'src="(/assets/[^"]+\.js)"', root.text)
+    assert asset_match is not None
+    assert client.get(asset_match.group(1)).status_code == 200
+
+    missing_api = client.get("/api/does-not-exist")
+    assert missing_api.status_code == 404
+    assert missing_api.json()["detail"] in {"Not found", "Not Found"}

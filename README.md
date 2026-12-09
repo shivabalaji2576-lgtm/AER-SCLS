@@ -4,6 +4,13 @@
 
 AER-SCLS is an AI-powered emergency response and supply chain platform that coordinates essential supply distribution during disasters. It monitors weather conditions and simulated vehicle locations, tracks warehouse inventories, computes safe delivery routes avoiding blocked corridors, and coordinates relief orders through an eight-agent **LangGraph** swarm with human-in-the-loop dispatch approval.
 
+## Live Deployment & Links
+
+- **Live Web Application (Render):** [https://aer-scls.onrender.com](https://aer-scls.onrender.com)
+- **Live Backend Health & API Docs:** [https://aer-scls.onrender.com/api/health](https://aer-scls.onrender.com/api/health) · [https://aer-scls.onrender.com/docs](https://aer-scls.onrender.com/docs)
+- **GitHub Repository:** [https://github.com/shivabalaji2576-lgtm/AER-SCLS.git](https://github.com/shivabalaji2576-lgtm/AER-SCLS.git)
+- **API Keys Required:** **None** — runs out of the box using built-in deterministic AI fallback (`deterministic-rules-v1`), Open-Meteo weather, OSRM/Dijkstra routing, and SQLite.
+
 ---
 
 ## Problem Statement & Solution Overview
@@ -100,6 +107,10 @@ npm install
 npm run dev
 ```
 Open `http://127.0.0.1:5173/`. You can also launch both terminals on Windows via `.\start_dev.ps1`.
+
+### 4. Render Deployment (Single Web Service)
+- **Option A (Docker):** Create a **Docker** Web Service from repo root (uses `Dockerfile`, builds `frontend/dist` and starts `uvicorn app.main:app`).
+- **Option B (Python):** Set **Root Directory** to `backend`, **Build Command** to `pip install -r requirements.txt`, and **Start Command** to `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (serves the bundled UI from `backend/static_dist`). No paid API keys are required (`DEMO_MODE=true`).
 
 ---
 

@@ -1,5 +1,6 @@
 backend/venv
 backend/*.db*
+backend/static_dist
 frontend/node_modules
 frontend/dist
 .git
