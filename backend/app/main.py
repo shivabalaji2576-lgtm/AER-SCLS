@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from sqlalchemy import inspect as sa_inspect, text
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.routers import (
@@ -33,9 +34,29 @@ from app.services.notification_service import ws_hub
 _rate_buckets: dict[str, list[float]] = defaultdict(list)
 
 
+def _apply_safe_sqlite_column_migrations() -> None:
+    """Safely add newly introduced columns on pre-existing SQLite files without data loss."""
+    if not settings.DATABASE_URL.startswith("sqlite"):
+        return
+    migrations = [
+        ("inventory_items", "expiry_date", "VARCHAR(32)"),
+        ("vehicles", "fuel_pct", "INTEGER NOT NULL DEFAULT 92"),
+        ("supply_requests", "requesting_org", "VARCHAR(120) NOT NULL DEFAULT 'District Relief Desk'"),
+        ("supply_requests", "required_by", "VARCHAR(64)"),
+    ]
+    inspector = sa_inspect(engine)
+    with engine.begin() as conn:
+        for table, col, col_def in migrations:
+            if inspector.has_table(table):
+                existing = {c["name"] for c in inspector.get_columns(table)}
+                if col not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}"))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    _apply_safe_sqlite_column_migrations()
     db = SessionLocal()
     try:
         seed_demo_data(db, force_reset=False)
@@ -83,6 +104,7 @@ for r in [
     dashboard.router,
     incidents.router,
     warehouses.router,
+    warehouses.inventory_router,
     vehicles.router,
     requests.router,
     deliveries.router,

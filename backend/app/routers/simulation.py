@@ -32,6 +32,8 @@ from app.services.weather_service import get_weather_for_coordinates
 
 router = APIRouter(prefix="/api/simulation", tags=["Disaster Simulation Lab"])
 
+_SIM_RUNTIME_STATE = {"paused": False}
+
 
 def _record_sim_event(
     db: Session,
@@ -564,12 +566,86 @@ def simulate_new_emergency_request(db: Session = Depends(get_db)):
     return {"simulation": "new_request", "request_id": req.id, "workflow": workflow}
 
 
+@router.get("/status")
+def get_simulation_status():
+    return {"paused": _SIM_RUNTIME_STATE["paused"]}
+
+
+@router.post("/pause")
+def toggle_simulation_pause(paused: bool = True, db: Session = Depends(get_db)):
+    _SIM_RUNTIME_STATE["paused"] = paused
+    _record_sim_event(
+        db,
+        "pause" if paused else "resume",
+        "Simulation Paused" if paused else "Simulation Resumed",
+        "Automated simulation movement ticks paused by coordinator." if paused else "Simulation movement ticks resumed.",
+        {"paused": paused},
+    )
+    db.commit()
+    return {"paused": _SIM_RUNTIME_STATE["paused"]}
+
+
+@router.post("/increase-severity")
+def simulate_increase_severity(
+    payload: GenericSimulationInput = GenericSimulationInput(),
+    db: Session = Depends(get_db),
+):
+    """Escalate severity on the latest active incident and re-run Situation/Demand agents."""
+    inc = (
+        db.query(DisasterIncident).filter(DisasterIncident.id == payload.incident_id).first()
+        if payload.incident_id
+        else db.query(DisasterIncident).order_by(DisasterIncident.id.desc()).first()
+    )
+    if not inc:
+        raise HTTPException(status_code=404, detail="No incident found")
+
+    ladder = {"Low": "Medium", "Medium": "High", "High": "Critical", "Critical": "Critical"}
+    prev_sev = inc.severity
+    new_sev = ladder.get(prev_sev, "Critical")
+    inc.severity = new_sev
+    create_notification(
+        db,
+        title=f"SIMULATED SEVERITY ESCALATION: {inc.incident_code}",
+        message=f"Incident severity escalated from {prev_sev} to {new_sev}. Re-evaluating swarm plan.",
+        category="critical_priority",
+        severity="critical",
+        reference_type="incident",
+        reference_id=str(inc.id),
+    )
+    db.commit()
+
+    workflow = run_full_emergency_workflow(
+        db,
+        incident_id=inc.id,
+        approve_human_gate=False,
+        trigger_type="simulation_increase_severity",
+    )
+    _record_sim_event(
+        db,
+        "increase_severity",
+        f"Severity Escalated ({prev_sev} -> {new_sev})",
+        f"Escalated {inc.incident_code} to {new_sev} and re-ran 8-agent LangGraph swarm.",
+        {"incident_id": inc.id, "previous": prev_sev, "new": new_sev},
+        workflow_run_id=workflow["workflow_run_id"],
+    )
+    db.commit()
+    return {
+        "simulation": "increase_severity",
+        "incident_id": inc.id,
+        "previous_severity": prev_sev,
+        "new_severity": new_sev,
+        "workflow": workflow,
+    }
+
+
 @router.post("/advance-deliveries")
 def simulate_advance_deliveries(
     complete_all: bool = False,
     db: Session = Depends(get_db),
 ):
     """Advance or complete simulated delivery tracking on active relief orders."""
+    if _SIM_RUNTIME_STATE["paused"] and not complete_all:
+        return {"paused": True, "updated_count": 0, "updates": []}
     from app.models import DeliveryTracking, SupplyAllocation
 
     active = (

@@ -32,6 +32,7 @@ def _serialize_request(r: SupplyRequest) -> dict:
         "request_code": r.request_code,
         "incident_id": r.incident_id,
         "affected_location_id": r.affected_location_id,
+        "requesting_org": r.requesting_org,
         "destination_name": r.destination_name,
         "destination_lat": r.destination_lat,
         "destination_lng": r.destination_lng,
@@ -39,11 +40,13 @@ def _serialize_request(r: SupplyRequest) -> dict:
         "required_supplies": r.required_supplies or {},
         "priority": r.priority,
         "ai_recommended_priority": r.ai_recommended_priority,
+        "required_by": r.required_by,
         "status": r.status,
         "human_approved": r.human_approved,
         "approved_at": r.approved_at.isoformat() if r.approved_at else None,
         "notes": r.notes,
         "created_at": r.created_at.isoformat() if r.created_at else None,
+        "updated_at": r.updated_at.isoformat() if r.updated_at else None,
     }
 
 
@@ -69,6 +72,71 @@ def list_supply_requests(
     return [_serialize_request(r) for r in rows]
 
 
+@router.get("/{request_id}")
+def get_supply_request_detail(request_id: int, db: Session = Depends(get_db)):
+    from sqlalchemy.orm import joinedload
+
+    req = (
+        db.query(SupplyRequest)
+        .options(
+            joinedload(SupplyRequest.incident),
+            joinedload(SupplyRequest.allocations).joinedload(SupplyAllocation.warehouse),
+            joinedload(SupplyRequest.delivery_orders).joinedload(DeliveryOrder.vehicle),
+            joinedload(SupplyRequest.delivery_orders).joinedload(DeliveryOrder.tracking_points),
+        )
+        .filter(SupplyRequest.id == request_id)
+        .first()
+    )
+    if not req:
+        raise HTTPException(status_code=404, detail="Supply request not found")
+
+    data = _serialize_request(req)
+    data["incident"] = (
+        {
+            "id": req.incident.id,
+            "incident_code": req.incident.incident_code,
+            "title": req.incident.title,
+            "disaster_type": req.incident.disaster_type,
+            "severity": req.incident.severity,
+        }
+        if req.incident
+        else None
+    )
+    data["allocations"] = [
+        {
+            "id": al.id,
+            "warehouse_id": al.warehouse_id,
+            "warehouse_name": al.warehouse.name if al.warehouse else f"WH-{al.warehouse_id}",
+            "category": al.category,
+            "quantity_allocated": al.quantity_allocated,
+            "status": al.status,
+            "created_at": al.created_at.isoformat() if al.created_at else None,
+        }
+        for al in (req.allocations or [])
+    ]
+    data["delivery_orders"] = [
+        {
+            "id": d.id,
+            "order_code": d.order_code,
+            "status": d.status,
+            "distance_km": d.distance_km,
+            "estimated_duration_min": d.estimated_duration_min,
+            "progress_pct": d.progress_pct,
+            "vehicle_code": d.vehicle.vehicle_code if d.vehicle else None,
+            "tracking_history": [
+                {
+                    "status": t.status,
+                    "event_note": t.event_note,
+                    "recorded_at": t.recorded_at.isoformat() if t.recorded_at else None,
+                }
+                for t in sorted(d.tracking_points or [], key=lambda x: x.id, reverse=True)
+            ],
+        }
+        for d in (req.delivery_orders or [])
+    ]
+    return data
+
+
 @router.post("", status_code=201)
 def create_supply_request(
     payload: SupplyRequestCreate,
@@ -87,6 +155,7 @@ def create_supply_request(
         request_code=f"REQ-{uuid.uuid4().hex[:5].upper()}",
         incident_id=payload.incident_id,
         affected_location_id=payload.affected_location_id,
+        requesting_org=payload.requesting_org,
         destination_name=payload.destination_name,
         destination_lat=payload.destination_lat,
         destination_lng=payload.destination_lng,
@@ -94,6 +163,7 @@ def create_supply_request(
         required_supplies=supplies,
         priority=payload.priority,
         ai_recommended_priority=ai_rec,
+        required_by=payload.required_by,
         status="Pending",
         notes=payload.notes,
     )
@@ -122,7 +192,7 @@ def update_supply_request(
     req = db.query(SupplyRequest).filter(SupplyRequest.id == request_id).first()
     if not req:
         raise HTTPException(status_code=404, detail="Supply request not found")
-    for field in ("priority", "required_supplies", "status", "notes"):
+    for field in ("priority", "requesting_org", "required_by", "required_supplies", "status", "notes"):
         val = getattr(payload, field)
         if val is not None:
             setattr(req, field, val)

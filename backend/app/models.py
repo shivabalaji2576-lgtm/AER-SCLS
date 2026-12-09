@@ -158,6 +158,7 @@ class InventoryItem(Base):
     current_stock = Column(Integer, nullable=False, default=0)
     reserved_stock = Column(Integer, nullable=False, default=0)
     reorder_level = Column(Integer, nullable=False, default=200)
+    expiry_date = Column(String(32), nullable=True)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     __table_args__ = (
@@ -225,6 +226,7 @@ class Vehicle(Base):
     driver_id = Column(Integer, ForeignKey("drivers.id"), nullable=True)
     availability_status = Column(String(32), nullable=False, default="Available", index=True)
     operational_status = Column(String(32), nullable=False, default="Operational")
+    fuel_pct = Column(Integer, nullable=False, default=92)
     home_warehouse_id = Column(Integer, ForeignKey("warehouses.id"), nullable=True)
     current_assignment = Column(String(120), nullable=True)
     is_simulated_gps = Column(Boolean, nullable=False, default=True)
@@ -252,6 +254,7 @@ class SupplyRequest(Base):
         Integer, ForeignKey("disaster_incidents.id", ondelete="CASCADE"), nullable=False, index=True
     )
     affected_location_id = Column(Integer, ForeignKey("affected_locations.id"), nullable=True)
+    requesting_org = Column(String(120), nullable=False, default="District Relief Desk")
     destination_name = Column(String(160), nullable=False)
     destination_lat = Column(Float, nullable=False)
     destination_lng = Column(Float, nullable=False)
@@ -259,6 +262,7 @@ class SupplyRequest(Base):
     required_supplies = Column(JSON, nullable=False, default=dict)
     priority = Column(String(32), nullable=False, default="High", index=True)
     ai_recommended_priority = Column(String(32), nullable=True)
+    required_by = Column(String(64), nullable=True)
     status = Column(String(32), nullable=False, default="Pending", index=True)
     human_approved = Column(Boolean, nullable=False, default=False)
     approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
@@ -273,7 +277,7 @@ class SupplyRequest(Base):
             "priority IN ('Critical', 'High', 'Medium', 'Low')", name="ck_req_priority"
         ),
         CheckConstraint(
-            "status IN ('Pending', 'Analyzing', 'Approved', 'Allocated', 'Dispatched', 'In Transit', 'Delivered', 'Cancelled')",
+            "status IN ('Pending', 'Analyzing', 'Approved', 'Allocated', 'Dispatched', 'In Transit', 'Delivered', 'Delayed', 'Cancelled')",
             name="ck_req_status",
         ),
     )

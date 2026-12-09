@@ -18,6 +18,7 @@ from app.models import (
 )
 from app.schemas import (
     InventoryUpdateRequest,
+    ReleaseInventoryRequest,
     ReserveInventoryRequest,
     WarehouseCreate,
     WarehouseUpdate,
@@ -40,6 +41,7 @@ def _serialize_warehouse(wh: Warehouse) -> dict:
             "reserved_stock": it.reserved_stock,
             "available_stock": it.available_stock,
             "reorder_level": it.reorder_level,
+            "expiry_date": it.expiry_date,
             "is_low_stock": it.available_stock <= it.reorder_level,
             "updated_at": it.updated_at.isoformat() if it.updated_at else None,
         }
@@ -214,6 +216,7 @@ def update_warehouse_inventory(
             current_stock=0,
             reserved_stock=0,
             reorder_level=payload.reorder_level,
+            expiry_date=payload.expiry_date,
         )
         db.add(item)
         db.flush()
@@ -244,6 +247,8 @@ def update_warehouse_inventory(
 
     item.current_stock = new_stock
     item.reorder_level = payload.reorder_level
+    if payload.expiry_date is not None:
+        item.expiry_date = payload.expiry_date
     db.add(
         InventoryTransaction(
             inventory_item_id=item.id,
@@ -279,6 +284,7 @@ def update_warehouse_inventory(
         "current_stock": item.current_stock,
         "reserved_stock": item.reserved_stock,
         "available_stock": item.available_stock,
+        "expiry_date": item.expiry_date,
         "is_low_stock": item.available_stock <= item.reorder_level,
     }
 
@@ -367,3 +373,95 @@ def reserve_inventory(
     )
     db.commit()
     return {"allocation_id": alloc.id, "reserved": payload.quantity, "available_stock": item.available_stock}
+
+
+@router.post("/release")
+def release_inventory_reservation(
+    payload: ReleaseInventoryRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles([ROLE_ADMIN, ROLE_WAREHOUSE])),
+):
+    """Release reserved inventory allocations safely back to available stock."""
+    q = db.query(SupplyAllocation).filter(SupplyAllocation.status == "Reserved")
+    if payload.allocation_id:
+        q = q.filter(SupplyAllocation.id == payload.allocation_id)
+    elif payload.request_id:
+        q = q.filter(SupplyAllocation.request_id == payload.request_id)
+        if payload.inventory_item_id:
+            q = q.filter(SupplyAllocation.inventory_item_id == payload.inventory_item_id)
+    else:
+        raise HTTPException(status_code=400, detail="Provide allocation_id or request_id")
+
+    allocs = q.all()
+    if not allocs:
+        raise HTTPException(status_code=404, detail="No active reserved allocation found")
+
+    released_total = 0
+    for al in allocs:
+        item = db.query(InventoryItem).filter(InventoryItem.id == al.inventory_item_id).first()
+        if item:
+            prev_avail = item.available_stock
+            item.reserved_stock = max(0, item.reserved_stock - al.quantity_allocated)
+            db.add(
+                InventoryTransaction(
+                    inventory_item_id=item.id,
+                    warehouse_id=al.warehouse_id,
+                    transaction_type="RELEASE",
+                    quantity_change=al.quantity_allocated,
+                    previous_stock=prev_avail,
+                    new_stock=item.available_stock,
+                    reference_type="manual_release",
+                    reference_id=str(al.request_id),
+                    notes=f"Released by {user.username}",
+                    performed_by=user.id,
+                )
+            )
+        al.status = "Released"
+        released_total += al.quantity_allocated
+
+    db.commit()
+    return {"released_count": len(allocs), "released_quantity": released_total}
+
+
+inventory_router = APIRouter(prefix="/api/inventory", tags=["Warehouses & Inventory"])
+
+
+@inventory_router.get("")
+def list_all_inventory(db: Session = Depends(get_db)):
+    rows = db.query(InventoryItem).options(joinedload(InventoryItem.warehouse)).all()
+    return [
+        {
+            "id": it.id,
+            "warehouse_id": it.warehouse_id,
+            "warehouse_name": it.warehouse.name if it.warehouse else None,
+            "category": it.category,
+            "item_name": it.item_name,
+            "unit": it.unit,
+            "current_stock": it.current_stock,
+            "reserved_stock": it.reserved_stock,
+            "available_stock": it.available_stock,
+            "reorder_level": it.reorder_level,
+            "expiry_date": it.expiry_date,
+            "is_low_stock": it.available_stock <= it.reorder_level,
+            "updated_at": it.updated_at.isoformat() if it.updated_at else None,
+        }
+        for it in rows
+    ]
+
+
+@inventory_router.post("/reserve")
+def reserve_inventory_alias(
+    payload: ReserveInventoryRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles([ROLE_ADMIN, ROLE_WAREHOUSE])),
+):
+    return reserve_inventory(payload, db, user)
+
+
+@inventory_router.post("/release")
+def release_inventory_alias(
+    payload: ReleaseInventoryRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles([ROLE_ADMIN, ROLE_WAREHOUSE])),
+):
+    return release_inventory_reservation(payload, db, user)

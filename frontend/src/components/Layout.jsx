@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Activity,
   Bell,
+  Bot,
   Boxes,
   Cpu,
   FlaskConical,
@@ -21,6 +22,7 @@ import StatusBadge from "./StatusBadge";
 
 export const NAV_ITEMS = [
   { id: "dashboard", label: "Emergency Command Center", icon: Activity },
+  { id: "agents", label: "AI Agent Swarm & History", icon: Bot },
   { id: "simulation", label: "Disaster Simulation Lab", icon: FlaskConical },
   { id: "disasters", label: "Disaster Monitoring", icon: ShieldAlert },
   { id: "requests", label: "Emergency Supply Requests", icon: Radio },
@@ -86,12 +88,12 @@ export default function Layout({
             <img
               src="https://res.cloudinary.com/dtlgnsawx/image/upload/v1763976700/animated_logo_design_it215k.png"
               className="img1"
-              alt="NextGen RescueSwarm Logo"
+              alt="AER-SCLS Logo"
             />
             <div>
-              <div className="brand-text leading-tight">NextGen RescueSwarm AI</div>
+              <div className="brand-text leading-tight">AER-SCLS</div>
               <div className="text-[11px] text-amber-400/90 tracking-wide">
-                Autonomous Emergency Response &amp; Supply Chain Swarm
+                Autonomous Emergency Response &amp; Supply Chain Logistics Swarm
               </div>
             </div>
           </button>
@@ -259,12 +261,12 @@ export default function Layout({
           {children}
           <footer className="footer-bar mt-10 pt-4 pb-2 text-center text-xs text-slate-400">
             <div>
-              <i className="bi bi-envelope-fill mr-1 text-amber-400" /> NextGenDeliveryHub.care@gmail.com
+              <i className="bi bi-envelope-fill mr-1 text-amber-400" /> ops-support@aer-scls.local
               <span className="mx-3">•</span>
-              <i className="bi bi-telephone-fill mr-1 text-amber-400" /> +91 9823456710
+              <i className="bi bi-shield-check mr-1 text-amber-400" /> Intelligent Multi-Agent Coordination for Disaster Relief
             </div>
-            <div className="text-[11px] text-slate-500 mt-1">
-              NextGen RescueSwarm AI — Upgraded from NextGen Delivery Hub for Autonomous Disaster Relief Logistics.
+            <div className="text-[11px] text-slate-400 mt-1">
+              AER-SCLS — Autonomous Emergency Response &amp; Supply Chain Logistics Swarm.
             </div>
           </footer>
         </main>

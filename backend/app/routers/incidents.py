@@ -315,6 +315,50 @@ def refresh_incident_weather(incident_id: int, db: Session = Depends(get_db)):
     return weather
 
 
+@router.post("/{incident_id}/close")
+def close_incident(
+    incident_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles([ROLE_COORDINATOR, ROLE_ADMIN])),
+):
+    inc = db.query(DisasterIncident).filter(DisasterIncident.id == incident_id).first()
+    if not inc:
+        raise HTTPException(status_code=404, detail="Disaster incident not found")
+    inc.status = "Resolved"
+    db.commit()
+    db.refresh(inc)
+    return _serialize_incident(inc)
+
+
+@router.delete("/{incident_id}")
+def delete_incident(
+    incident_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles([ROLE_COORDINATOR, ROLE_ADMIN])),
+):
+    inc = db.query(DisasterIncident).filter(DisasterIncident.id == incident_id).first()
+    if not inc:
+        raise HTTPException(status_code=404, detail="Disaster incident not found")
+    active_orders = (
+        db.query(DeliveryOrder)
+        .filter(
+            DeliveryOrder.incident_id == incident_id,
+            DeliveryOrder.status.notin_(["Delivered", "Cancelled"]),
+        )
+        .count()
+    )
+    if active_orders > 0:
+        raise HTTPException(
+            status_code=409,
+            detail="Cannot delete incident with active delivery orders; close or cancel active deliveries first.",
+        )
+    db.query(DeliveryOrder).filter(DeliveryOrder.incident_id == incident_id).delete()
+    db.query(WorkflowRun).filter(WorkflowRun.incident_id == incident_id).update({"incident_id": None})
+    db.delete(inc)
+    db.commit()
+    return {"deleted": True, "incident_id": incident_id}
+
+
 @router.post("/{incident_id}/locations", status_code=201)
 def add_affected_location(
     incident_id: int,

@@ -80,7 +80,7 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
         services_covered: "",
         notes: "",
       });
-      setMsg("Relief partner saved to NextGen RescueSwarm database.");
+      setMsg("Relief partner saved to AER-SCLS database.");
       await onRefresh();
     } catch (err) {
       setMsg(err.message);
@@ -206,7 +206,7 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
             className="w-full h-48 object-cover rounded-xl"
           />
           <h2 className="text-xl font-bold text-center text-white">
-            Why Choose NextGen RescueSwarm AI?
+            Why Choose AER-SCLS?
           </h2>
           <ul className="custom-list text-sm text-slate-300">
             <li>
@@ -354,7 +354,7 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
       {tab === "founders" && (
         <div className="space-y-4">
           <h2 className="text-xl font-bold text-center text-white">
-            Founders of NextGen Delivery Hub / RescueSwarm AI
+            AER-SCLS Platform Founders &amp; Contributors
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {FOUNDERS.map((f) => (

@@ -28,6 +28,7 @@ def _serialize_vehicle(v: Vehicle) -> dict:
         "longitude": v.longitude,
         "availability_status": v.availability_status,
         "operational_status": v.operational_status,
+        "fuel_pct": v.fuel_pct,
         "current_assignment": v.current_assignment,
         "home_warehouse_id": v.home_warehouse_id,
         "is_simulated_gps": v.is_simulated_gps,

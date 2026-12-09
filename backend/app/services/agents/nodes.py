@@ -25,6 +25,8 @@ from app.models import (
 from app.services.ai_model_manager import ai_model_manager
 from app.services.notification_service import create_notification
 from app.services.optimization_service import (
+    DEFAULT_SUPPLY_RULES_PER_PERSON,
+    SEVERITY_MULTIPLIER,
     calculate_cargo_weight_kg,
     compute_supply_demand,
     optimize_warehouse_allocations,
@@ -404,6 +406,12 @@ def demand_prediction_node(state: SwarmWorkflowState, db: Session) -> SwarmWorkf
         "aggregate_demand": aggregate_demand,
         "available_stock": available_by_cat,
         "projected_shortages": shortages,
+        "assumptions": {
+            "planning_horizon_days": 3,
+            "per_person_baseline_rules": DEFAULT_SUPPLY_RULES_PER_PERSON,
+            "severity_multipliers": SEVERITY_MULTIPLIER,
+            "note": "Deterministic logistics planning heuristics (non-medical).",
+        },
         "explanation": ai_res["data"],
     }
 

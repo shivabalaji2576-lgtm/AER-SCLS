@@ -8,10 +8,13 @@ const CATEGORIES = [
   "Food Packets",
   "Medicines",
   "First-Aid Kits",
+  "Clothing",
   "Blankets",
+  "Rescue Equipment",
   "Emergency Kits",
   "Hygiene Kits",
   "Medical Equipment",
+  "Other Emergency Supplies",
 ];
 
 export default function WarehousesPage({ warehouses = [], onRefresh }) {
@@ -38,6 +41,7 @@ export default function WarehousesPage({ warehouses = [], onRefresh }) {
     item_name: "Standard Medicines",
     quantity_delta: "250",
     operation: "add",
+    expiry_date: "",
     notes: "Stock adjustment",
   });
 
@@ -130,6 +134,7 @@ export default function WarehousesPage({ warehouses = [], onRefresh }) {
           item_name: `Standard ${invForm.category}`,
           quantity_delta: parseInt(invForm.quantity_delta, 10),
           operation: invForm.operation,
+          expiry_date: invForm.expiry_date || null,
           notes: invForm.notes,
         },
       });
@@ -327,12 +332,13 @@ export default function WarehousesPage({ warehouses = [], onRefresh }) {
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-slate-400 border-b border-slate-800">
+                    <thead className="text-slate-400 border-b border-slate-800">
                     <tr>
                       <th className="py-2">Category</th>
                       <th className="py-2">Current</th>
                       <th className="py-2">Reserved</th>
                       <th className="py-2">Available</th>
+                      <th className="py-2">Expiry / Updated</th>
                       <th className="py-2">Status</th>
                     </tr>
                   </thead>
@@ -343,6 +349,12 @@ export default function WarehousesPage({ warehouses = [], onRefresh }) {
                         <td className="py-2">{it.current_stock.toLocaleString()} {it.unit}</td>
                         <td className="py-2 text-amber-300">{it.reserved_stock.toLocaleString()}</td>
                         <td className="py-2 text-emerald-300 font-semibold">{it.available_stock.toLocaleString()}</td>
+                        <td className="py-2 text-[11px] text-slate-300">
+                          <div>{it.expiry_date ? `Exp: ${it.expiry_date}` : "Non-perishable"}</div>
+                          <div className="text-[10px] text-slate-400">
+                            {it.updated_at ? new Date(it.updated_at).toLocaleDateString() : ""}
+                          </div>
+                        </td>
                         <td className="py-2">
                           <StatusBadge value={it.is_low_stock ? "warning" : "Available"} label={it.is_low_stock ? "Low Stock" : "Healthy"} />
                         </td>
@@ -396,6 +408,12 @@ export default function WarehousesPage({ warehouses = [], onRefresh }) {
                 onChange={(e) => setInvForm({ ...invForm, quantity_delta: e.target.value })}
               />
             </div>
+            <input
+              className="cmd-input"
+              placeholder="Expiry Date (YYYY-MM-DD, optional)"
+              value={invForm.expiry_date}
+              onChange={(e) => setInvForm({ ...invForm, expiry_date: e.target.value })}
+            />
             <input
               className="cmd-input"
               placeholder="Audit note"

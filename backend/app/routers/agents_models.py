@@ -76,7 +76,9 @@ def get_agents_activity(
             "reasoning": dec_map[e.id].reasoning if e.id in dec_map else "",
             "confidence": dec_map[e.id].confidence if e.id in dec_map else None,
             "requires_approval": dec_map[e.id].requires_approval if e.id in dec_map else False,
+            "input_summary": e.input_summary,
             "output_json": e.output_json,
+            "error_message": e.error_message,
             "created_at": e.created_at.isoformat() if e.created_at else None,
         }
         for e in execs

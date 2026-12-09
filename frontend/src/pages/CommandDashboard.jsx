@@ -79,6 +79,13 @@ export default function CommandDashboard({
       page: "disasters",
     },
     {
+      label: "Critical Incidents",
+      value: kpis.critical_incidents ?? 0,
+      icon: AlertTriangle,
+      tone: "text-red-300 border-red-500/40",
+      page: "disasters",
+    },
+    {
       label: "Affected Locations",
       value: kpis.total_affected_locations ?? 0,
       icon: MapPin,
@@ -93,11 +100,18 @@ export default function CommandDashboard({
       page: "disasters",
     },
     {
-      label: "Active Emergency Requests",
+      label: "Pending Relief Requests",
       value: kpis.active_emergency_requests ?? 0,
       icon: Radio,
       tone: "text-orange-300 border-orange-500/30",
       page: "requests",
+    },
+    {
+      label: "Available Warehouses",
+      value: kpis.available_warehouses ?? 0,
+      icon: Boxes,
+      tone: "text-blue-400 border-blue-500/30",
+      page: "warehouses",
     },
     {
       label: "Available Vehicles",
@@ -114,24 +128,31 @@ export default function CommandDashboard({
       page: "fleet",
     },
     {
-      label: "Warehouse Supplies",
+      label: "Supplies In Stock",
       value: (kpis.available_warehouse_supplies ?? 0).toLocaleString(),
       icon: Boxes,
       tone: "text-blue-300 border-blue-500/30",
       page: "warehouses",
     },
     {
-      label: "Critical Supply Shortages",
+      label: "Low-Stock Shortages",
       value: kpis.critical_supply_shortages ?? 0,
       icon: AlertTriangle,
       tone: "text-yellow-400 border-yellow-500/30",
       page: "warehouses",
     },
     {
-      label: "Pending Deliveries",
+      label: "Active Deliveries",
       value: kpis.pending_deliveries ?? 0,
       icon: Clock,
       tone: "text-amber-400 border-amber-500/30",
+      page: "deliveries",
+    },
+    {
+      label: "Disrupted / Rerouted",
+      value: kpis.delayed_or_disrupted_deliveries ?? 0,
+      icon: AlertTriangle,
+      tone: "text-orange-400 border-orange-500/30",
       page: "deliveries",
     },
     {
@@ -146,7 +167,7 @@ export default function CommandDashboard({
       value: kpis.active_ai_agents ?? 8,
       icon: Bot,
       tone: "text-purple-400 border-purple-500/40",
-      page: "models",
+      page: "agents",
     },
   ];
 
@@ -157,7 +178,7 @@ export default function CommandDashboard({
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <h1 className="text-xl sm:text-2xl font-bold text-white">
-              Emergency Command Center
+              AER-SCLS Emergency Command Center
             </h1>
             <StatusBadge
               value={summary?.active_model?.provider === "ollama" ? "local_ollama" : "deterministic_fallback"}
@@ -165,7 +186,7 @@ export default function CommandDashboard({
             />
           </div>
           <p className="text-sm text-slate-300">
-            Upgraded from NextGen Delivery Hub — real-time disaster telemetry, multi-agent supply coordination, and human-in-the-loop dispatch control.
+            Intelligent Multi-Agent Coordination for Disaster Relief — live disaster telemetry, deterministic resource allocation, and human-in-the-loop dispatch control.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

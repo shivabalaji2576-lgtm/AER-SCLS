@@ -415,3 +415,99 @@ def test_08_conditional_shortage_escalation_and_vehicle_restore(client: TestClie
     assert restored.status_code == 200
     assert restored.json()["operational_status"] == "Operational"
     assert restored.json()["availability_status"] == "Available"
+
+
+def test_09_new_master_prompt_endpoints_and_audit_details(client: TestClient):
+    assert client.post("/api/simulation/reset").status_code == 200
+    coord_hdr = _auth_header(client, "coordinator")
+    wh_hdr = _auth_header(client, "warehouse")
+
+    # 1. Verify inventory categories (Clothing, Rescue Equipment) & expiry dates
+    inv_list = client.get("/api/inventory").json()
+    cats = {i["category"] for i in inv_list}
+    assert "Clothing" in cats
+    assert "Rescue Equipment" in cats
+    med = next(i for i in inv_list if i["category"] == "Medicines")
+    assert med["expiry_date"] is not None
+
+    # 2. Verify incident close & safe delete
+    inc = client.post(
+        "/api/incidents",
+        headers=coord_hdr,
+        json={
+            "title": "Transient Landslide Drill",
+            "disaster_type": "Landslide",
+            "location_name": "Araku Sector",
+            "latitude": 18.32,
+            "longitude": 82.87,
+            "severity": "Medium",
+            "population_affected": 90,
+        },
+    ).json()
+    closed = client.post(f"/api/incidents/{inc['id']}/close", headers=coord_hdr)
+    assert closed.status_code == 200
+    assert closed.json()["status"] == "Resolved"
+
+    # 3. Verify simulation severity escalation + pause/resume
+    sev_up = client.post("/api/simulation/increase-severity", json={"incident_id": inc["id"]})
+    assert sev_up.status_code == 200
+    assert sev_up.json()["new_severity"] == "High"
+
+    p_res = client.post("/api/simulation/pause?paused=true")
+    assert p_res.status_code == 200 and p_res.json()["paused"] is True
+    assert client.post("/api/simulation/pause?paused=false").json()["paused"] is False
+
+    # 4. Verify request details & history endpoint + inventory reserve/release aliases
+    req = client.post(
+        "/api/supply-requests",
+        headers=coord_hdr,
+        json={
+            "incident_id": inc["id"],
+            "requesting_org": "Araku NGO Desk",
+            "destination_name": "Araku Shelter 1",
+            "destination_lat": 18.32,
+            "destination_lng": 82.87,
+            "population_affected": 90,
+            "priority": "High",
+            "required_by": "Tonight 20:00",
+        },
+    ).json()
+    r_res = client.post(
+        "/api/inventory/reserve",
+        headers=wh_hdr,
+        json={"request_id": req["id"], "inventory_item_id": med["id"], "quantity": 12},
+    )
+    assert r_res.status_code == 200
+    detail = client.get(f"/api/supply-requests/{req['id']}").json()
+    assert detail["requesting_org"] == "Araku NGO Desk"
+    assert detail["required_by"] == "Tonight 20:00"
+    assert len(detail["allocations"]) == 1
+
+    r_rel = client.post(
+        "/api/inventory/release",
+        headers=wh_hdr,
+        json={"request_id": req["id"]},
+    )
+    assert r_rel.status_code == 200
+    assert r_rel.json()["released_quantity"] == 12
+
+    # Guard rejects deleting incident with staged/active delivery order (409)
+    del_blocked = client.delete(f"/api/incidents/{inc['id']}", headers=coord_hdr)
+    assert del_blocked.status_code == 409
+
+    # Deleting a clean incident with no active delivery orders succeeds (200)
+    inc_clean = client.post(
+        "/api/incidents",
+        headers=coord_hdr,
+        json={
+            "title": "Clean Deletable Drill",
+            "disaster_type": "Other",
+            "location_name": "Test Sector",
+            "latitude": 16.5,
+            "longitude": 80.6,
+            "severity": "Low",
+            "population_affected": 10,
+        },
+    ).json()
+    del_inc = client.delete(f"/api/incidents/{inc_clean['id']}", headers=coord_hdr)
+    assert del_inc.status_code == 200

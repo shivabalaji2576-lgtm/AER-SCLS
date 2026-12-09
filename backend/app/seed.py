@@ -79,7 +79,9 @@ WAREHOUSE_SEED = [
             "Food Packets": (14000, "packs", 2500),
             "Medicines": (1200, "kits", 250),
             "First-Aid Kits": (800, "kits", 150),
+            "Clothing": (2200, "sets", 350),
             "Blankets": (3500, "units", 500),
+            "Rescue Equipment": (180, "sets", 30),
             "Emergency Kits": (1400, "kits", 250),
             "Hygiene Kits": (1600, "kits", 250),
             "Medical Equipment": (45, "units", 10),
@@ -98,7 +100,9 @@ WAREHOUSE_SEED = [
             "Food Packets": (12000, "packs", 2000),
             "Medicines": (1500, "kits", 200),
             "First-Aid Kits": (900, "kits", 150),
+            "Clothing": (1800, "sets", 300),
             "Blankets": (2800, "units", 400),
+            "Rescue Equipment": (210, "sets", 30),
             "Emergency Kits": (1200, "kits", 200),
             "Hygiene Kits": (1300, "kits", 200),
             "Medical Equipment": (55, "units", 10),
@@ -117,7 +121,9 @@ WAREHOUSE_SEED = [
             "Food Packets": (20000, "packs", 3500),
             "Medicines": (2400, "kits", 300),
             "First-Aid Kits": (1400, "kits", 200),
+            "Clothing": (3200, "sets", 450),
             "Blankets": (5000, "units", 600),
+            "Rescue Equipment": (300, "sets", 40),
             "Emergency Kits": (2200, "kits", 300),
             "Hygiene Kits": (2500, "kits", 300),
             "Medical Equipment": (80, "units", 15),
@@ -136,7 +142,9 @@ WAREHOUSE_SEED = [
             "Food Packets": (9000, "packs", 1500),
             "Medicines": (750, "kits", 150),
             "First-Aid Kits": (500, "kits", 100),
+            "Clothing": (1200, "sets", 200),
             "Blankets": (2000, "units", 300),
+            "Rescue Equipment": (120, "sets", 20),
             "Emergency Kits": (850, "kits", 150),
             "Hygiene Kits": (950, "kits", 150),
             "Medical Equipment": (30, "units", 8),
@@ -306,6 +314,13 @@ def seed_demo_data(db: Session, force_reset: bool = False) -> None:
         db.flush()
         wh_objs.append(wh)
         for cat, (qty, unit, reorder) in stock_map.items():
+            expiry = None
+            if cat == "Medicines":
+                expiry = "2027-06-30"
+            elif cat == "Food Packets":
+                expiry = "2027-03-31"
+            elif cat == "First-Aid Kits":
+                expiry = "2028-01-15"
             item = InventoryItem(
                 warehouse_id=wh.id,
                 category=cat,
@@ -314,6 +329,7 @@ def seed_demo_data(db: Session, force_reset: bool = False) -> None:
                 current_stock=qty,
                 reserved_stock=0,
                 reorder_level=reorder,
+                expiry_date=expiry,
             )
             db.add(item)
             db.flush()

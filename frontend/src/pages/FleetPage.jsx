@@ -200,6 +200,7 @@ export default function FleetPage({ vehicles = [], warehouses = [], deliveries =
                       {v.operational_status !== "Operational" && (
                         <div><StatusBadge value={v.operational_status} /></div>
                       )}
+                      <div className="text-[10px] text-slate-400">Fuel: {v.fuel_pct ?? 90}%</div>
                     </td>
                     <td className="py-2.5 text-slate-300">{v.current_assignment || "Standby"}</td>
                     <td className="py-2.5 text-right space-x-1.5">

@@ -458,10 +458,42 @@ export default function DisasterMonitor({ incidents = [], onRefresh }) {
               </button>
               <button
                 type="button"
+                onClick={async () => {
+                  try {
+                    await apiRequest(`/api/incidents/${selected.id}/close`, { method: "POST" });
+                    setMessage(`Incident ${selected.incident_code} closed (Resolved).`);
+                    await onRefresh();
+                    await openDetail(selected.id);
+                  } catch (err) {
+                    setMessage(err.message);
+                  }
+                }}
+                className="cmd-btn-secondary !py-1.5 text-xs text-emerald-300 border-emerald-500/40"
+              >
+                Close Incident
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await apiRequest(`/api/incidents/${selected.id}`, { method: "DELETE" });
+                    setMessage(`Incident ${selected.incident_code} deleted.`);
+                    setSelected(null);
+                    await onRefresh();
+                  } catch (err) {
+                    setMessage(err.message);
+                  }
+                }}
+                className="cmd-btn-danger !py-1.5 text-xs"
+              >
+                Delete
+              </button>
+              <button
+                type="button"
                 onClick={() => setSelected(null)}
                 className="cmd-btn-secondary !py-1.5 text-xs"
               >
-                Close
+                Close Panel
               </button>
             </div>
           </div>

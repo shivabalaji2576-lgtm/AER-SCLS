@@ -28,6 +28,7 @@ RequestStatusType = Literal[
     "Dispatched",
     "In Transit",
     "Delivered",
+    "Delayed",
     "Cancelled",
 ]
 
@@ -129,6 +130,7 @@ class InventoryUpdateRequest(BaseModel):
     quantity_delta: int
     operation: Literal["add", "remove", "set"] = "add"
     reorder_level: int = Field(200, ge=0)
+    expiry_date: Optional[str] = None
     notes: str = ""
 
 
@@ -136,6 +138,12 @@ class ReserveInventoryRequest(BaseModel):
     request_id: int
     inventory_item_id: int
     quantity: int = Field(..., gt=0)
+
+
+class ReleaseInventoryRequest(BaseModel):
+    allocation_id: Optional[int] = None
+    request_id: Optional[int] = None
+    inventory_item_id: Optional[int] = None
 
 
 class VehicleCreate(BaseModel):
@@ -164,17 +172,21 @@ class VehicleUpdate(BaseModel):
 class SupplyRequestCreate(BaseModel):
     incident_id: int
     affected_location_id: Optional[int] = None
+    requesting_org: str = "District Relief Desk"
     destination_name: str = Field(..., min_length=2, max_length=160)
     destination_lat: float = Field(..., ge=-90, le=90)
     destination_lng: float = Field(..., ge=-180, le=180)
     population_affected: int = Field(..., ge=0)
     required_supplies: Dict[str, int] = Field(default_factory=dict)
     priority: SeverityType = "High"
+    required_by: Optional[str] = None
     notes: str = ""
 
 
 class SupplyRequestUpdate(BaseModel):
     priority: Optional[SeverityType] = None
+    requesting_org: Optional[str] = None
+    required_by: Optional[str] = None
     required_supplies: Optional[Dict[str, int]] = None
     status: Optional[RequestStatusType] = None
     notes: Optional[str] = None

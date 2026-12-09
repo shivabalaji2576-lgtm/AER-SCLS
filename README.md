@@ -1,58 +1,154 @@
-# AER-SCLS — NextGen RescueSwarm AI
+# AER-SCLS — Autonomous Emergency Response & Supply Chain Logistics Swarm
 
-**AER-SCLS** is an AI-powered emergency response platform that uses specialised agents to monitor disasters, predict relief needs, manage supplies, allocate vehicles and optimise delivery routes. It coordinates emergency logistics, adapts to disruptions and helps deliver essential resources to affected communities efficiently.
+**Tagline:** *Intelligent Multi-Agent Coordination for Disaster Relief*
 
-**Autonomous Emergency Response & Supply Chain Logistics Swarm** — transformed from **NextGen Delivery Hub** (`https://nextgendelivery.niat.tech/`).
+AER-SCLS is an AI-powered emergency response and supply chain platform that coordinates essential supply distribution during disasters. It monitors weather conditions and simulated vehicle locations, tracks warehouse inventories, computes safe delivery routes avoiding blocked corridors, and coordinates relief orders through an eight-agent **LangGraph** swarm with human-in-the-loop dispatch approval.
 
-NextGen RescueSwarm AI upgrades the original NextGen Delivery Hub network portal (dark-navy + amber/orange visual identity, partner onboarding, ideology, founders, and control center branding) into a full-stack, multi-agent disaster response and relief supply chain platform.
+> **Foundation & Transformation:** Upgraded from **NextGen Delivery Hub** (`https://nextgendelivery.niat.tech/`), preserving its dark-navy + amber/orange visual design system and partner/network portal while transforming the platform into a complete full-stack disaster logistics command center.
 
-## Key Capabilities
+---
 
-- **Emergency Command Center:** 11 live KPI cards backed by SQLAlchemy/SQLite (PostgreSQL-ready), 7 analytical Recharts visualizations, human-in-the-loop dispatch approval queue, and real-time AI swarm activity feed.
-- **8 Specialized AI Agents + Central LangGraph Orchestrator:**
-  1. Disaster Detection Agent (weather + imagery + severity classification)
-  2. Situation Analysis Agent (urgency scoring + affected zone priority ranking)
-  3. Demand Prediction Agent (deterministic configurable 3-day relief baseline)
-  4. Inventory Management Agent (multi-warehouse allocation + transactional reservations)
-  5. Route Optimization Agent (OSRM + local Dijkstra detour graph avoiding blocked roads)
-  6. Fleet Allocation Agent (strict capacity & availability validation)
-  7. Dispatch Agent (human-authorized order generation & atomic stock deduction)
-  8. Monitoring & Feedback Agent (live telemetry, breakdown replacement, blockage replanning)
-- **Open-Weight Local AI + Deterministic Fallback:** Works with local Ollama models (`qwen2.5:7b`, `qwen2.5vl:3b`), optional cloud providers (`GEMINI_API_KEY`, `OPENAI_API_KEY`), and always succeeds cleanly with built-in deterministic rules — **zero paid API credentials required**.
-- **Disaster Simulation Lab:** One-click Flood (3 villages: 500 Critical, 300 High, 200 Medium), Cyclone, Earthquake, Landslide, Road Blockage, Vehicle Breakdown, Medicine Shortage, Population Escalation, New Emergency Request, Complete Delivery Tracking, and Reset Demo.
-- **Interactive Leaflet + OpenStreetMap:** Live markers for incidents, affected villages, warehouses, emergency vehicles, blocked corridors, and clickable delivery routes with contingency alternatives.
-- **Role-Based Access Control (RBAC):** `ADMIN`, `EMERGENCY_COORDINATOR`, `WAREHOUSE_MANAGER`, `FLEET_MANAGER`, and `RELIEF_PARTNER`.
-- **Portable Architecture:** Environment-configured FastAPI + React + SQLAlchemy stack (SQLite default / PostgreSQL-ready) with no cloud-vendor lock-in.
+## Problem Statement & Solution Overview
 
-## Quick Start
+Disasters (floods, cyclones, earthquakes, landslides) disrupt road networks, overwhelm local inventory, and strain emergency fleets simultaneously. **AER-SCLS** coordinates the complete relief pipeline:
+1. Records or simulates disaster incidents with live Open-Meteo weather (or clearly labelled simulated fallback) and affected population zones.
+2. Runs eight collaborative **LangGraph** agents (`Disaster Detection` → `Situation Analysis` → `Demand Prediction` → `Inventory Management` → `Route Optimization` → `Fleet Allocation` → `Human Approval Gate` → `Dispatch Coordination` → `Monitoring & Feedback`).
+3. Enforces deterministic Python/Dijkstra logic for supply quantities, stock reservations, vehicle capacity constraints, and road distances—never delegating arithmetic or integrity checks to LLMs.
+4. Responds dynamically to simulated **road blockages**, **vehicle breakdowns**, **medicine shortages**, and **severity escalations**.
 
+---
+
+## Key Features
+
+- **Emergency Command Dashboard:** 14 live KPIs (active/critical incidents, affected population, pending requests, warehouses, vehicles, supplies, low-stock warnings, active/disrupted/completed deliveries, AI agents), 7 Recharts analytics charts, Human Approval queue, and live AI activity feed.
+- **Disaster Monitoring & Affected Locations:** Incident CRUD, close & delete controls, disaster photo uploads, Open-Meteo weather integration, and per-zone affected population/access status management.
+- **Interactive Emergency Map (Leaflet + OpenStreetMap):** Color-coded markers for disasters, affected villages, warehouses, emergency vehicles, blocked roads, and clickable delivery/alternative routes with legend.
+- **Warehouses & Transactional Inventory:** Multi-warehouse tracking across 10+ emergency categories (including Food Packets, Drinking Water, Medicines, First-Aid Kits, Clothing, Blankets, Rescue Equipment, Hygiene Kits, Emergency Kits), expiry dates, negative-stock prevention, duplicate-allocation prevention, and transaction audit ledger.
+- **Emergency Supply Requests & Details History:** Requesting organization, required delivery time, AI priority recommendations, sorting/filtering, safe cancellation releasing stock/vehicles, and full Request History inspector.
+- **Fleet & Route Optimization:** Vehicle registration, fuel/operational status, simulated GPS movement ticks, manual capacity-checked assignment, breakdown recovery, and Dijkstra/OSRM routing with blockage avoidance.
+- **AI Model Control Center & Swarm History:** Visual 8-agent LangGraph workflow diagram, input/output/explanation inspector, Ollama local open-weight model support (`qwen2.5:7b`, `qwen2.5vl:3b`) with transparent deterministic fallback.
+- **Disaster Simulation Lab:** Repeatable Flood (3 villages), Cyclone, Earthquake, Landslide, Road Blockage, Vehicle Breakdown, Medicine Shortage, Population Escalation, Severity Escalation, Pause/Resume, Complete Delivery Tracking, and Reset Demo.
+- **RBAC Security & Notifications:** PBKDF2-SHA256 + JWT auth across 5 roles (`ADMIN`, `EMERGENCY_COORDINATOR`, `WAREHOUSE_MANAGER`, `FLEET_MANAGER`, `RELIEF_PARTNER`) plus WebSocket & in-app notifications.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  UI["React 18 + Vite + Tailwind + Leaflet + Recharts"] -->|REST JSON & WebSocket| API["FastAPI Backend (backend/app/main.py)"]
+  API --> AUTH["PBKDF2-SHA256 + JWT RBAC"]
+  API --> SWARM["Central LangGraph 8-Agent Orchestrator"]
+  API --> DET["Deterministic Services: Dijkstra/OSRM + Demand/Capacity Rules"]
+  SWARM --> MM["AI Model Manager (Ollama -> Optional Key -> Deterministic Fallback)"]
+  API --> DB["SQLAlchemy 2.x (SQLite WAL default / PostgreSQL-ready, 21 Tables)"]
+  API --> EXT["Open-Meteo Weather & OSRM Public APIs (Graceful Offline Fallback)"]
+```
+
+## Multi-Agent Workflow
+
+```mermaid
+flowchart TD
+  D1["1. Disaster Detection Agent"] --> D2["2. Situation Analysis Agent"]
+  D2 --> D3["3. Demand Prediction Agent"]
+  D3 --> D4["4. Inventory Management Agent"]
+  D4 -->|Shortage > 0| ESC1["inventory_escalation"]
+  D4 -->|Stock Covered| D5["5. Route Optimization Agent"]
+  ESC1 --> D5
+  D5 --> D6["6. Fleet Allocation Agent"]
+  D6 -->|No Suitable Vehicle| ESC2["coordinator_escalation"]
+  D6 -->|Vehicles Matched| GATE["Human Approval Gate"]
+  GATE --> D7["7. Dispatch Coordination Agent"]
+  D7 --> D8["8. Monitoring & Feedback Agent"]
+  ESC2 --> D8
+  D8 -->|Road Block / Breakdown| D5
+```
+
+## Database Relationship Summary
+
+See [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) for full details across all 21 tables:
+- `roles` 1─* `users`
+- `disaster_incidents` 1─* `affected_locations` & `supply_requests`
+- `warehouses` 1─* `inventory_items` 1─* `inventory_transactions`
+- `supply_requests` 1─* `supply_allocations` & `delivery_orders`
+- `drivers` 1─* `vehicles` 1─* `delivery_orders` 1─* `delivery_tracking`
+- `workflow_runs` 1─* `agent_executions` 1─* `agent_decisions`
+- Supporting operational tables: `road_conditions`, `notifications`, `simulation_events`, `model_configurations`, `partners`.
+
+---
+
+## Local Installation & Execution
+
+### Prerequisites
+- Python **3.11+** (verified on Python 3.14)
+- Node.js **20+** and npm
+- Optional: [Ollama](https://ollama.com/) (`ollama pull qwen2.5:7b`)
+
+### 1. Environment Configuration
+Copy `.env.example` to `.env` if you want to customize settings. **No paid API keys are required.**
+
+### 2. Backend Setup & Run
 ```powershell
-# 1. Start Backend (from project root)
 cd backend
+python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\uvicorn app.main:app --reload --port 8000
+.\venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
 
-# 2. Start Frontend (in a second terminal)
+### 3. Frontend Setup & Run
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
+Open `http://127.0.0.1:5173/`. You can also launch both terminals on Windows via `.\start_dev.ps1`.
 
-Or run `.\start_dev.ps1` from the repository root on Windows.
+---
 
-## Automated Tests
+## Running Automated Tests
 
+### Backend Unit & End-to-End Tests (`pytest`)
 ```powershell
 backend\venv\Scripts\python.exe -m pytest backend\tests -v
 ```
 
-Open `http://localhost:5173`. See [SETUP_GUIDE.md](./SETUP_GUIDE.md) for Ollama, environment configuration, PostgreSQL switch, and testing instructions.
+### Frontend Unit & Workflow Tests (`vitest`)
+```powershell
+cd frontend
+npm test
+```
+
+### Production Bundle Check
+```powershell
+cd frontend
+npm run build
+```
+
+---
+
+## End-to-End Demo Scenario (Disaster Simulation Lab)
+
+1. Open **Disaster Simulation Lab** and click **1. Simulate Flood (3 Villages)**.
+2. Observe all 8 LangGraph agents execute and stage 3 relief orders in **Awaiting Approval**.
+3. Click **Approve & Dispatch Orders** (Human Approval Gate) → Dispatch Agent creates active delivery orders and deducts stock transactionally.
+4. Click **5. Block a Road** → Monitoring & Route Agents detect the blocked NH-16 corridor, calculate a detour around it, and update the Leaflet map.
+5. Click **10. Complete Delivery Tracking** → Active orders advance to `100%` (`Delivered`) and assigned vehicles return to `Available`.
+6. Click **11. Reset Simulation** (or **Reset Demo** in the header) to restore the clean baseline.
+
+---
+
+## Truthfulness & Known Limitations
+
+- **Simulated vs. Live Data:** Road closures, vehicle GPS coordinates, and Disaster Simulation Lab events are explicitly labelled simulated datasets. Weather uses live Open-Meteo when reachable and falls back to clearly-labelled simulated weather offline. Standard OSRM/OSM routing does not prove real-world road safety during disasters.
+- **AI Execution Mode:** If Ollama is not running or a model tag is not downloaded, all agents run transparently in `deterministic_fallback` mode and display that badge in the UI.
+- **LP Solver on Python 3.14:** `ortools` lacks a Python 3.14 `protobuf` wheel and PuLP 4.3.1 ships without a bundled CBC binary, so warehouse allocations use the built-in deterministic distance-ordered exact allocator unless OR-Tools/solver binaries are installed.
+- **Portable Architecture:** Configured purely via environment variables (SQLite by default, PostgreSQL-compatible via `DATABASE_URL`) with no cloud deployment coupling.
 
 ## Documentation Index
 
-- [SETUP_GUIDE.md](./SETUP_GUIDE.md) — Installation, Ollama setup, Demo Mode, and testing
-- [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md) — System architecture & upgrade mapping from NextGen Delivery Hub
-- [AI_AGENT_WORKFLOW.md](./AI_AGENT_WORKFLOW.md) — 8-agent LangGraph state graph, fallback policy & model licensing notes
-- [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md) — Relational schema, constraints, and transaction invariants
-- [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) — REST & WebSocket API reference
-- [.env.example](./.env.example) — Safe configuration template (no secrets committed)
+- [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)
+- [DATABASE_SCHEMA.md](./DATABASE_SCHEMA.md)
+- [AI_AGENT_WORKFLOW.md](./AI_AGENT_WORKFLOW.md)
+- [PROJECT_ARCHITECTURE.md](./PROJECT_ARCHITECTURE.md)
+- [SETUP_GUIDE.md](./SETUP_GUIDE.md)
+- [.env.example](./.env.example)

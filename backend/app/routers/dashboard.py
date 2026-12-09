@@ -53,8 +53,10 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     pending_runs = db.query(WorkflowRun).filter(WorkflowRun.status == "Awaiting Approval").all()
     unread_notifications = db.query(Notification).filter(Notification.is_read.is_(False)).count()
 
-    # 11 KPIs
+    # 11+ KPIs
     total_active_disasters = len(active_incidents)
+    critical_incidents = sum(1 for i in active_incidents if i.severity == "Critical")
+    available_warehouses = len(warehouses)
     total_affected_locations = len(locations)
     total_people_affected = sum(
         i.population_affected for i in active_incidents
@@ -72,6 +74,9 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     )
     pending_deliveries = sum(
         1 for d in deliveries if d.status in ("Pending Approval", "Assigned", "Dispatched", "In Transit", "Rerouted", "Delayed")
+    )
+    delayed_or_disrupted_deliveries = sum(
+        1 for d in deliveries if d.status in ("Rerouted", "Delayed")
     )
     completed_deliveries = sum(1 for d in deliveries if d.status == "Delivered")
     active_ai_agents = len(AGENT_SPECS)
@@ -184,6 +189,8 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
         },
         "kpis": {
             "total_active_disasters": total_active_disasters,
+            "critical_incidents": critical_incidents,
+            "available_warehouses": available_warehouses,
             "total_affected_locations": total_affected_locations,
             "total_people_affected": total_people_affected,
             "active_emergency_requests": active_emergency_requests,
@@ -192,6 +199,7 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
             "available_warehouse_supplies": available_warehouse_supplies,
             "critical_supply_shortages": critical_supply_shortages,
             "pending_deliveries": pending_deliveries,
+            "delayed_or_disrupted_deliveries": delayed_or_disrupted_deliveries,
             "completed_deliveries": completed_deliveries,
             "active_ai_agents": active_ai_agents,
             "blocked_roads": sum(1 for r in roads if r.is_blocked),

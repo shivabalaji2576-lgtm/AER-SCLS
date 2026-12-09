@@ -11,8 +11,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     """Centralized runtime settings loaded from environment variables or .env."""
 
-    APP_NAME: str = "NextGen RescueSwarm AI"
-    APP_VERSION: str = "2.0.0"
+    APP_NAME: str = "AER-SCLS"
+    APP_FULL_NAME: str = "Autonomous Emergency Response & Supply Chain Logistics Swarm"
+    APP_VERSION: str = "2.1.0"
     DEMO_MODE: bool = True
 
     DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'rescueswarm.db').as_posix()}"

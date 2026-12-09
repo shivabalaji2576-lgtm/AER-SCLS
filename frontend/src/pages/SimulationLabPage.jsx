@@ -2,13 +2,16 @@ import React, { useState } from "react";
 import {
   AlertOctagon,
   ArrowRight,
+  ArrowUpCircle,
   Bot,
   CheckCircle2,
   CloudLightning,
   Droplets,
   FlaskConical,
   Mountain,
+  Pause,
   Pill,
+  Play,
   PlusCircle,
   RotateCcw,
   Route,
@@ -20,6 +23,7 @@ import StatusBadge from "../components/StatusBadge";
 
 export default function SimulationLabPage({
   simEvents = [],
+  simPaused = false,
   onRefresh,
   onNavigate,
   onApproveWorkflow,
@@ -123,6 +127,14 @@ export default function SimulationLabPage({
         }),
     },
     {
+      key: "increase-severity",
+      label: "8b. Increase Incident Severity",
+      desc: "Escalates active incident severity (e.g., High → Critical) and re-evaluates swarm.",
+      icon: ArrowUpCircle,
+      cls: "border-red-500/40 hover:border-red-400 bg-red-950/20",
+      onClick: () => runSim("increase-severity", "/api/simulation/increase-severity", {}),
+    },
+    {
       key: "new-request",
       label: "9. Create Emergency Request",
       desc: "Injects a new outpost emergency request and runs full AI prioritization.",
@@ -138,6 +150,16 @@ export default function SimulationLabPage({
       cls: "border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/20",
       onClick: () =>
         runSim("complete-deliveries", "/api/simulation/advance-deliveries?complete_all=true"),
+    },
+    {
+      key: "pause",
+      label: simPaused ? "Resume Simulation" : "Pause Simulation",
+      desc: simPaused
+        ? "Simulation telemetry ticks are currently paused. Click to resume."
+        : "Pauses automated simulated delivery movement steps.",
+      icon: simPaused ? Play : Pause,
+      cls: "border-amber-500/40 hover:border-amber-300 bg-amber-950/20",
+      onClick: () => runSim("pause", `/api/simulation/pause?paused=${!simPaused}`),
     },
     {
       key: "reset",

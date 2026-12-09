@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CheckCircle2, Plus, Radio, Search, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, Plus, Radio, Search, XCircle } from "lucide-react";
 import { apiRequest } from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 
@@ -8,17 +8,29 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [sortBy, setSortBy] = useState("newest");
+  const [selectedDetail, setSelectedDetail] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [message, setMessage] = useState("");
   const [form, setForm] = useState({
     incident_id: incidents[0]?.id || 1,
+    requesting_org: "District Relief Desk",
     destination_name: "",
     destination_lat: "16.82",
     destination_lng: "81.53",
     population_affected: "250",
     priority: "High",
+    required_by: "",
     notes: "",
   });
+
+  const openDetail = async (reqId) => {
+    try {
+      const detail = await apiRequest(`/api/supply-requests/${reqId}`);
+      setSelectedDetail(detail);
+    } catch (err) {
+      setMessage(err.message);
+    }
+  };
 
   const prioRank = { Critical: 0, High: 1, Medium: 2, Low: 3 };
   const filtered = requests
@@ -57,11 +69,13 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
         method: "POST",
         body: {
           incident_id: parseInt(form.incident_id || incidents[0]?.id || 1, 10),
+          requesting_org: form.requesting_org || "District Relief Desk",
           destination_name: form.destination_name,
           destination_lat: parseFloat(form.destination_lat),
           destination_lng: parseFloat(form.destination_lng),
           population_affected: parseInt(form.population_affected, 10) || 0,
           priority: form.priority,
+          required_by: form.required_by || null,
           notes: form.notes,
         },
       });
@@ -139,11 +153,23 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
             ))}
           </select>
           <input
+            className="cmd-input"
+            placeholder="Requesting Organisation"
+            value={form.requesting_org}
+            onChange={(e) => setForm({ ...form, requesting_org: e.target.value })}
+          />
+          <input
             required
             className="cmd-input"
             placeholder="Destination Village / Camp"
             value={form.destination_name}
             onChange={(e) => setForm({ ...form, destination_name: e.target.value })}
+          />
+          <input
+            className="cmd-input"
+            placeholder="Required Delivery Time (e.g. Today 18:00)"
+            value={form.required_by}
+            onChange={(e) => setForm({ ...form, required_by: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-2">
             <input
@@ -213,7 +239,7 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
               onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="">All Statuses</option>
-              {["Pending", "Analyzing", "Allocated", "Dispatched", "In Transit", "Delivered", "Cancelled"].map((s) => (
+              {["Pending", "Analyzing", "Allocated", "Dispatched", "In Transit", "Delivered", "Delayed", "Cancelled"].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
@@ -263,6 +289,13 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openDetail(req.id)}
+                      className="cmd-btn-secondary !px-2.5 !py-1 text-xs"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> History
+                    </button>
                     {!["Delivered", "Cancelled"].includes(req.status) && (
                       <select
                         aria-label={`Change priority for ${req.request_code}`}
@@ -313,6 +346,68 @@ export default function SupplyRequestsPage({ requests = [], incidents = [], onRe
           </div>
         </div>
       </div>
+
+      {/* Request Details & History Panel */}
+      {selectedDetail && (
+        <div className="cmd-card p-5 border-amber-500/40 space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span className="font-mono text-amber-400">{selectedDetail.request_code}</span>
+              <h2 className="text-lg font-bold text-white">{selectedDetail.destination_name}</h2>
+              <div className="text-slate-300">
+                Org: {selectedDetail.requesting_org || "District Relief Desk"} • Population:{" "}
+                {selectedDetail.population_affected} • Required By: {selectedDetail.required_by || "ASAP"}
+              </div>
+            </div>
+            <button type="button" onClick={() => setSelectedDetail(null)} className="cmd-btn-secondary !py-1 text-xs">
+              Close Details
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div className="font-bold text-blue-300">Warehouse Allocations ({selectedDetail.allocations?.length || 0})</div>
+              {(selectedDetail.allocations || []).map((a) => (
+                <div key={a.id} className="flex justify-between py-1 border-b border-slate-800">
+                  <span>{a.warehouse_name}: {a.category}</span>
+                  <span className="font-bold text-white">{a.quantity_allocated} ({a.status})</span>
+                </div>
+              ))}
+              {!selectedDetail.allocations?.length && <div className="text-slate-400">No allocations reserved yet.</div>}
+            </div>
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div className="font-bold text-emerald-300">Linked Delivery Orders ({selectedDetail.delivery_orders?.length || 0})</div>
+              {(selectedDetail.delivery_orders || []).map((d) => (
+                <div key={d.id} className="py-1 border-b border-slate-800 space-y-1">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-white">{d.order_code}</span>
+                    <StatusBadge value={d.status} />
+                  </div>
+                  <div className="text-slate-400">
+                    Vehicle: {d.vehicle_code || "Pending"} • {d.distance_km} km • {d.progress_pct}%
+                  </div>
+                </div>
+              ))}
+              {!selectedDetail.delivery_orders?.length && <div className="text-slate-400">No delivery orders generated yet.</div>}
+            </div>
+            <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 max-h-56 overflow-y-auto">
+              <div className="font-bold text-purple-300">Delivery &amp; Audit History</div>
+              {(selectedDetail.delivery_orders || []).flatMap((d) => d.tracking_history || []).map((t, i) => (
+                <div key={i} className="p-2 rounded bg-slate-950 border border-slate-800">
+                  <span className="text-amber-300 font-semibold">{t.status}:</span> {t.event_note}
+                </div>
+              ))}
+              <div className="text-slate-400 pt-1">
+                Created: {selectedDetail.created_at ? new Date(selectedDetail.created_at).toLocaleString() : ""}
+              </div>
+              {selectedDetail.approved_at && (
+                <div className="text-emerald-300">
+                  Human Approved: {new Date(selectedDetail.approved_at).toLocaleString()}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

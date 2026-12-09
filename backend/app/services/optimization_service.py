@@ -25,10 +25,12 @@ DEFAULT_SUPPLY_RULES_PER_PERSON: Dict[str, float] = {
     "Drinking Water": 9.0,      # liters / 3-day emergency reserve
     "Food Packets": 6.0,        # packets / 3-day emergency reserve
     "Blankets": 0.5,            # 1 per 2 people
+    "Clothing": 0.5,            # 1 emergency clothing set per 2 people
     "Emergency Kits": 0.25,     # 1 per 4-person household
     "Hygiene Kits": 0.25,       # 1 per 4-person household
     "First-Aid Kits": 0.04,     # 1 per 25 people
     "Medicines": 0.08,          # standard relief kits per ~12.5 people
+    "Rescue Equipment": 0.02,   # 1 rescue set per 50 people
     "Medical Equipment": 0.005, # 1 unit per 200 people
 }
 
@@ -44,7 +46,9 @@ UNIT_WEIGHT_KG: Dict[str, float] = {
     "Food Packets": 0.5,
     "Medicines": 0.4,
     "First-Aid Kits": 1.2,
+    "Clothing": 1.0,
     "Blankets": 1.5,
+    "Rescue Equipment": 6.0,
     "Emergency Kits": 4.0,
     "Hygiene Kits": 1.5,
     "Medical Equipment": 12.0,

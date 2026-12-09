@@ -18,6 +18,8 @@ Base URL (local dev): `http://127.0.0.1:8000` (Interactive OpenAPI docs availabl
 - `GET /api/incidents/{id}` — Detailed incident view (locations, weather, vehicles, orders, AI analysis).
 - `POST /api/incidents` — Create incident (`EMERGENCY_COORDINATOR` / `ADMIN`), fetch weather, optionally trigger LangGraph swarm.
 - `PUT /api/incidents/{id}` — Update severity/status/population.
+- `POST /api/incidents/{id}/close` — Close incident (`status = "Resolved"`).
+- `DELETE /api/incidents/{id}` — Delete incident when no active delivery orders exist.
 - `POST /api/incidents/{id}/image` — Upload disaster photo (`PNG/JPG/WEBP`).
 - `POST /api/incidents/{id}/refresh-weather` — Refresh weather snapshot (`Open-Meteo` or simulated fallback).
 - `POST /api/incidents/{id}/locations`, `PUT /api/incidents/{id}/locations/{location_id}` — Add or update affected locations and recalculate incident population.
@@ -28,7 +30,9 @@ Base URL (local dev): `http://127.0.0.1:8000` (Interactive OpenAPI docs availabl
 - `POST /api/warehouses`, `PUT /api/warehouses/{id}`, `DELETE /api/warehouses/{id}` — Warehouse CRUD.
 - `PUT /api/warehouses/{id}/inventory` — Atomic `add` / `remove` / `set` stock mutation with negative-stock prevention.
 - `GET /api/warehouses/{id}/history` — Stock transaction ledger.
-- `POST /api/warehouses/reserve` — Transactional reservation with duplicate-allocation protection.
+- `POST /api/warehouses/reserve`, `POST /api/inventory/reserve` — Transactional reservation with duplicate-allocation protection.
+- `POST /api/warehouses/release`, `POST /api/inventory/release` — Release reserved allocations back to available stock.
+- `GET /api/inventory` — Aggregate inventory across warehouses (includes `expiry_date`, `updated_at`).
 
 ## Emergency Fleet & Deliveries
 - `GET /api/vehicles`, `GET /api/vehicles/drivers` — Fleet & driver listings.
@@ -41,7 +45,7 @@ Base URL (local dev): `http://127.0.0.1:8000` (Interactive OpenAPI docs availabl
 - `POST /api/deliveries/{id}/assign-vehicle` — Manually assign/reassign an operational vehicle with capacity & duplicate checks.
 
 ## Supply Requests & Routing
-- `GET /api/supply-requests`, `POST /api/supply-requests`, `PUT /api/supply-requests/{id}` — Request lifecycle.
+- `GET /api/supply-requests`, `GET /api/supply-requests/{id}`, `POST /api/supply-requests`, `PUT /api/supply-requests/{id}` — Request lifecycle & full history detail view.
 - `POST /api/supply-requests/{id}/approve` — Human authorization & dispatch trigger.
 - `POST /api/supply-requests/{id}/cancel` — Cancel & release reserved inventory.
 - `POST /api/routes/calculate` — Compute primary & alternative routes via Dijkstra/OSRM.
@@ -61,7 +65,7 @@ Base URL (local dev): `http://127.0.0.1:8000` (Interactive OpenAPI docs availabl
 - `POST /api/simulation/road-blockage` — Blocks primary corridor & triggers Route/Fleet replanning.
 - `POST /api/simulation/vehicle-breakdown` — Triggers Fleet replacement.
 - `POST /api/simulation/medicine-shortage` — Reduces stock & searches alternative warehouses.
-- `POST /api/simulation/increase-population`, `/new-request`, `/advance-deliveries`, `/reset` — Escalation, simulated delivery completion, & Demo Reset.
+- `POST /api/simulation/increase-population`, `/increase-severity`, `/new-request`, `/advance-deliveries`, `/pause`, `/reset` — Escalation, pause/resume, simulated delivery completion, & Demo Reset.
 
 ## Notifications & Partners
 - `GET /api/notifications`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all`

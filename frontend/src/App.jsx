@@ -3,6 +3,7 @@ import { apiRequest } from "./api/client";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthContext";
 import AIModelControlPage from "./pages/AIModelControlPage";
+import AgentSwarmPage from "./pages/AgentSwarmPage";
 import CommandDashboard from "./pages/CommandDashboard";
 import DeliveriesPage from "./pages/DeliveriesPage";
 import DisasterMonitor from "./pages/DisasterMonitor";
@@ -32,6 +33,8 @@ function RescueSwarmApp() {
   const [agentsStatus, setAgentsStatus] = useState([]);
   const [agentActivity, setAgentActivity] = useState([]);
   const [simEvents, setSimEvents] = useState([]);
+  const [simPaused, setSimPaused] = useState(false);
+  const [workflows, setWorkflows] = useState([]);
   const [notifications, setNotifications] = useState({ unread_count: 0, items: [] });
   const [partners, setPartners] = useState([]);
 
@@ -49,6 +52,8 @@ function RescueSwarmApp() {
         agStRes,
         agActRes,
         simRes,
+        simStatusRes,
+        wfRes,
         notifRes,
         partRes,
       ] = await Promise.all([
@@ -63,6 +68,8 @@ function RescueSwarmApp() {
         apiRequest("/api/agents/status"),
         apiRequest("/api/agents/activity?limit=60"),
         apiRequest("/api/simulation/events"),
+        apiRequest("/api/simulation/status"),
+        apiRequest("/api/emergency/workflows"),
         apiRequest("/api/notifications"),
         apiRequest("/api/partners"),
       ]);
@@ -77,6 +84,8 @@ function RescueSwarmApp() {
       setAgentsStatus(agStRes);
       setAgentActivity(agActRes);
       setSimEvents(simRes);
+      setSimPaused(Boolean(simStatusRes?.paused));
+      setWorkflows(wfRes);
       setNotifications(notifRes);
       setPartners(partRes);
       setError("");
@@ -157,9 +166,18 @@ function RescueSwarmApp() {
           approvingRunId={approvingRunId}
         />
       )}
+      {activePage === "agents" && (
+        <AgentSwarmPage
+          agentsStatus={agentsStatus}
+          agentActivity={agentActivity}
+          workflows={workflows}
+          onApproveWorkflow={handleApproveWorkflow}
+        />
+      )}
       {activePage === "simulation" && (
         <SimulationLabPage
           simEvents={simEvents}
+          simPaused={simPaused}
           onRefresh={refreshAll}
           onNavigate={setActivePage}
           onApproveWorkflow={handleApproveWorkflow}
