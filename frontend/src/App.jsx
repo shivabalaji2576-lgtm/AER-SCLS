@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { apiRequest } from "./api/client";
+import { apiRequest, resolveWsUrl } from "./api/client";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthContext";
 import AIModelControlPage from "./pages/AIModelControlPage";
@@ -101,8 +101,7 @@ function RescueSwarmApp() {
     const interval = setInterval(refreshAll, 15000);
     let ws;
     try {
-      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-      ws = new WebSocket(`${proto}//${window.location.host}/ws/live`);
+      ws = new WebSocket(resolveWsUrl("/ws/live"));
       ws.onmessage = () => {
         refreshAll();
       };

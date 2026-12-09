@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { CloudRain, Eye, Image as ImageIcon, Plus, RefreshCw, Search, ShieldAlert, Wind } from "lucide-react";
-import { apiRequest } from "../api/client";
+import { apiRequest, resolveApiUrl } from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 
 export default function DisasterMonitor({ incidents = [], onRefresh }) {
@@ -507,7 +507,7 @@ export default function DisasterMonitor({ incidents = [], onRefresh }) {
               ))}
               {selected.image_url && (
                 <img
-                  src={selected.image_url}
+                  src={resolveApiUrl(selected.image_url)}
                   alt="Disaster scene"
                   className="mt-2 rounded-lg max-h-36 w-full object-cover border border-slate-700"
                 />

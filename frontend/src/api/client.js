@@ -1,4 +1,20 @@
 const TOKEN_KEY = "rescueswarm_jwt";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
+export function resolveApiUrl(path) {
+  if (!path) return path;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${API_BASE}${path}`;
+}
+
+export function resolveWsUrl(path) {
+  if (API_BASE) {
+    const wsBase = API_BASE.replace(/^http:/, "ws:").replace(/^https:/, "wss:");
+    return `${wsBase}${path}`;
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}${path}`;
+}
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -23,7 +39,7 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const resp = await fetch(path, {
+  const resp = await fetch(resolveApiUrl(path), {
     ...options,
     headers,
     body:
