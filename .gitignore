@@ -1,0 +1,27 @@
+# Python / Backend
+backend/venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+.pytest_cache/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+node_modules/
+
+# Environment & Secrets
+.env
+.env.local
+backend/.env
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
