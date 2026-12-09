@@ -125,26 +125,6 @@ body {
     margin-bottom: 4px;
 }
 
-.founder-card {
-    background: #0a1a33;
-    border: 1px solid #1e293b;
-    border-radius: 16px;
-    transition: transform 0.3s ease, border-color 0.3s ease;
-}
-
-.founder-card:hover {
-    transform: translateY(-4px);
-    border-color: #f59e0b;
-}
-
-.founder-photo {
-    width: 104px;
-    height: 104px;
-    object-fit: cover;
-    border-radius: 12px;
-    border: 3px solid #facc15;
-}
-
 .partner-card {
     background: #020617;
     border-radius: 14px;

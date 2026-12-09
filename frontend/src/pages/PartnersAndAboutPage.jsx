@@ -20,34 +20,6 @@ const CAROUSEL_SLIDES = [
   },
 ];
 
-const FOUNDERS = [
-  {
-    name: "VANAPARTHY AGASTHYA SRIRAM",
-    role: "CEO · Chief Executive Officer",
-    img: "https://res.cloudinary.com/dtlgnsawx/image/upload/v1763803448/WhatsApp_Image_2025-11-22_at_2.53.34_PM_mmdzwl.jpg",
-  },
-  {
-    name: "SRI MEHAR KARTHIK",
-    role: "CSEO · Chief Supply Chain Executive Officer",
-    img: "https://res.cloudinary.com/dtlgnsawx/image/upload/v1763802725/WhatsApp_Image_2025-11-22_at_2.37.56_PM_jgrjbw.jpg",
-  },
-  {
-    name: "SHIVA BALAJI",
-    role: "CFO · Chief Financial Officer",
-    img: "https://res.cloudinary.com/dtlgnsawx/image/upload/v1763802955/Gemini_Generated_Image_4lrx634lrx634lrx_zezhpx.png",
-  },
-  {
-    name: "S KARTHIKEYAN",
-    role: "COO · Chief Operating Officer",
-    img: "https://res.cloudinary.com/dtlgnsawx/image/upload/v1763803097/WhatsApp_Image_2025-11-22_at_2.37.32_PM_d0zxol.jpg",
-  },
-  {
-    name: "SAMA BHUVAN REDDY",
-    role: "Founder",
-    img: "https://res.cloudinary.com/dtlgnsawx/image/upload/v1763804586/WhatsApp_Image_2025-11-22_at_3.03.41_PM_zz0epl.jpg",
-  },
-];
-
 export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavigate }) {
   const [tab, setTab] = useState("home");
   const [slideIdx, setSlideIdx] = useState(0);
@@ -107,7 +79,6 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
             ["whyus", "Why Us?"],
             ["ideology", "Ideology"],
             ["partners", "Relief Partners"],
-            ["founders", "Founders"],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -347,23 +318,6 @@ export default function PartnersAndAboutPage({ partners = [], onRefresh, onNavig
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      )}
-
-      {tab === "founders" && (
-        <div className="space-y-4">
-          <h2 className="text-xl font-bold text-center text-white">
-            AER-SCLS Platform Founders &amp; Contributors
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FOUNDERS.map((f) => (
-              <div key={f.name} className="founder-card p-5 flex flex-col items-center text-center">
-                <img src={f.img} alt={f.name} className="founder-photo mb-3" />
-                <h3 className="text-sm font-bold text-white">{f.name}</h3>
-                <p className="text-xs text-slate-400 mt-1">{f.role}</p>
-              </div>
-            ))}
           </div>
         </div>
       )}
