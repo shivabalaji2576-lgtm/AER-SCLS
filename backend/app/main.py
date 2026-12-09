@@ -159,3 +159,14 @@ if _FRONTEND_DIST is not None:
         if full_path and candidate.is_file():
             return FileResponse(str(candidate))
         return FileResponse(str(_FRONTEND_DIST / "index.html"))
+else:
+
+    @app.get("/")
+    def api_root_status():
+        return {
+            "status": "ok",
+            "app": settings.APP_NAME,
+            "full_name": settings.APP_FULL_NAME,
+            "docs": "/docs",
+            "health": "/api/health",
+        }

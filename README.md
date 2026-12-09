@@ -114,9 +114,9 @@ npm run dev
 ```
 Open `http://127.0.0.1:5173/`. You can also launch both terminals on Windows via `.\start_dev.ps1`.
 
-### 4. Render Deployment (Single Web Service)
-- **Option A (Docker):** Create a **Docker** Web Service from repo root (uses `Dockerfile`, builds `frontend/dist` and starts `uvicorn app.main:app`).
-- **Option B (Python):** Set **Root Directory** to `backend`, **Build Command** to `pip install -r requirements.txt`, and **Start Command** to `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (serves the bundled UI from `backend/static_dist`). No paid API keys are required (`DEMO_MODE=true`).
+### 4. Render Deployment
+- **Option A (Docker — Single URL):** Create a **Docker** Web Service from repo root (uses `Dockerfile`, builds `frontend/dist` and starts `uvicorn app.main:app` serving both `/` UI and `/api/*`).
+- **Option B (Python Backend + GitHub Pages/Static Frontend):** Set **Root Directory** to `backend`, **Build Command** to `pip install -r requirements.txt`, and **Start Command** to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`; publish the UI via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) or a Render Static Site (`VITE_API_BASE_URL` = backend URL). No paid API keys are required (`DEMO_MODE=true`).
 
 ---
 

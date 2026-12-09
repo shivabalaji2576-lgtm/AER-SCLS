@@ -513,16 +513,19 @@ def test_09_new_master_prompt_endpoints_and_audit_details(client: TestClient):
     assert del_inc.status_code == 200
 
 
-def test_10_spa_static_serving_and_api_404_guard(client: TestClient):
+def test_10_root_endpoint_and_api_404_guard(client: TestClient):
     import re
 
     root = client.get("/")
     assert root.status_code == 200
-    assert "AER-SCLS | Emergency Response Command Center" in root.text
-
-    asset_match = re.search(r'src="\.?(/assets/[^"]+\.js)"', root.text)
-    assert asset_match is not None
-    assert client.get(asset_match.group(1)).status_code == 200
+    if "text/html" in root.headers.get("content-type", ""):
+        assert "AER-SCLS | Emergency Response Command Center" in root.text
+        asset_match = re.search(r'src="\.?(/assets/[^"]+\.js)"', root.text)
+        assert asset_match is not None
+        assert client.get(asset_match.group(1)).status_code == 200
+    else:
+        assert root.json()["app"] == "AER-SCLS"
+        assert root.json()["health"] == "/api/health"
 
     missing_api = client.get("/api/does-not-exist")
     assert missing_api.status_code == 404
