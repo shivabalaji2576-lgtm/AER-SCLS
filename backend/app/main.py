@@ -76,7 +76,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
-    allow_origin_regex=r"https://(.*\.onrender\.com|.*\.github\.io)",
+    allow_origin_regex=r"https://(.*\.onrender\.com|.*\.github\.io|.*\.vercel\.app)",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
