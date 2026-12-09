@@ -16,11 +16,16 @@ AER-SCLS is an AI-powered emergency response and supply chain platform that coor
 
 ## Problem Statement & Solution Overview
 
-Disasters (floods, cyclones, earthquakes, landslides) disrupt road networks, overwhelm local inventory, and strain emergency fleets simultaneously. **AER-SCLS** coordinates the complete relief pipeline:
-1. Records or simulates disaster incidents with live Open-Meteo weather (or clearly labelled simulated fallback) and affected population zones.
-2. Runs eight collaborative **LangGraph** agents (`Disaster Detection` → `Situation Analysis` → `Demand Prediction` → `Inventory Management` → `Route Optimization` → `Fleet Allocation` → `Human Approval Gate` → `Dispatch Coordination` → `Monitoring & Feedback`).
-3. Enforces deterministic Python/Dijkstra logic for supply quantities, stock reservations, vehicle capacity constraints, and road distances—never delegating arithmetic or integrity checks to LLMs.
-4. Responds dynamically to simulated **road blockages**, **vehicle breakdowns**, **medicine shortages**, and **severity escalations**.
+- **Chosen Vertical:** **Autonomous Emergency Response & Supply Chain Logistics Swarm (AER-SCLS)** — Disaster Relief & Emergency Supply Chain Operations.
+- **Approach and Logic:** Hybrid **Multi-Agent + Deterministic Logistics** architecture. An eight-agent **LangGraph** state graph orchestrates situational reasoning (`Ollama` local open-weight models, optional cloud fallback, or `deterministic-rules-v1`), while all safety-critical calculations (per-capita demand estimation, negative-stock prevention, duplicate allocation locks, vehicle weight-capacity guards, and blocked-road Dijkstra/OSRM detours) execute strictly in deterministic Python + SQLAlchemy transactions. Human coordinators explicitly approve staged allocations before dispatch.
+- **How the Solution Works:**
+  1. Incidents and live weather (**Open-Meteo** with offline simulated fallback) enter via the Disaster Monitoring module or the interactive Simulation Lab.
+  2. Eight collaborative **LangGraph** agents (`Disaster Detection` → `Situation Analysis` → `Demand Prediction` → `Inventory Management` → `Route Optimization` → `Fleet Allocation` → `Human Approval Gate` → `Dispatch Coordination` → `Monitoring & Feedback`) compute demand, reserve stock across nearest suitable warehouses, pick non-blocked routes, and match vehicles by capacity.
+  3. After human approval, dispatch orders go live on the Leaflet/OpenStreetMap command map and update in real time via WebSockets, dynamically replanning around simulated road blockages, vehicle breakdowns, and supply shortages.
+- **Assumptions Made:**
+  1. Per-capita baseline supply rules (`food_packets`, `drinking_water`, `medicines`, `first_aid_kits`, blankets) use transparent configurable demo multipliers rather than clinical medical triage prescriptions.
+  2. Fleet GPS coordinates, road-closure toggles, and simulation lab incidents are clearly labelled simulated operational telemetry (`DEMO_MODE=true`), and open routing paths represent candidate corridors requiring ground verification during real disasters.
+  3. Built to stay lightweight (`< 2 MB` total repo, single `main` branch) and work cleanly without paid API keys.
 
 ---
 
